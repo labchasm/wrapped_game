@@ -1,0 +1,109 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import Top from "../_components/Top";
+import Hero from "../_components/Hero";
+import QuizCard from "../_components/QuizCard";
+import { api } from "@/lib/client";
+import { makeStoryImage, shareOrDownload } from "../_components/story";
+
+export default function Me() {
+  const router = useRouter();
+  const [me, setMe] = useState(undefined);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    api("/api/me").then((r) => setMe(r.data.player || null));
+  }, []);
+
+  if (me === undefined) return <><Top /><main className="page"><p className="muted">불러오는 중…</p></main></>;
+  const q = me?.myQuiz;
+  if (!q) {
+    return (
+      <>
+        <Top />
+        <main className="page">
+          <h2>아직 내 퀴즈가 없어요</h2>
+          <p className="muted">다른 브라우저(인스타 앱 등)에서 만들었다면, 그때 저장한 ‘내 기록 링크’를 열어주세요.</p>
+          <Link className="btn" href="/upload">내 결산 올리기</Link>
+        </main>
+      </>
+    );
+  }
+
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const quizUrl = `${origin}/q/${q.id}`;
+  const ownerUrl = `${origin}/r/${me.secret}`;
+  const copy = async (text, msg) => {
+    await navigator.clipboard?.writeText(text).catch(() => {});
+    setNote(msg);
+  };
+  const story = async () => {
+    const blob = await makeStoryImage(q);
+    const r = await shareOrDownload(blob, "guess-my-no1.png", quizUrl);
+    if (r === "downloaded") setNote("이미지를 저장했어요. 스토리에 올리고 링크 스티커로 퀴즈 링크를 붙여주세요!");
+  };
+  const del = async () => {
+    if (!confirm("내 결산, 내 퀴즈, 받은 응답, 게임 기록이 모두 삭제돼요. 되돌릴 수 없어요. 삭제할까요?")) return;
+    await api("/api/me", { method: "DELETE" });
+    router.replace("/");
+  };
+
+  const d = q.distribution;
+  return (
+    <>
+      <Top right="MY QUIZ" />
+      <main className="page">
+        <Hero label="MY QUIZ" title={<>Who<br />knows<br />my no.1?</>} art="megaphone" />
+        <h2>내 퀴즈 응답 결과</h2>
+        {d.total === 0 ? (
+          <p className="muted">아직 아무도 풀지 않았어요. 퀴즈를 공유해 보세요!</p>
+        ) : (
+          <div className="card stack">
+            <p style={{ fontWeight: 700 }}>총 {d.total}명이 내 음악 취향을 맞히는 데 참여했어요.</p>
+            <div className="stack">
+              {d.options.map((o) => (
+                <div key={o.id} className={`opt ${o.isCorrect ? "correct" : ""}`} style={{ cursor: "default" }}>
+                  <i className="bar" style={{ width: `${o.pct}%` }} />
+                  <span className="nm">{o.name}{o.isCorrect ? " (실제 1위)" : ""}</span>
+                  <span className="small" style={{ fontWeight: 800 }}>{o.pct}% · {o.count}명</span>
+                </div>
+              ))}
+            </div>
+            <p className="muted small">
+              {q.mostPicked === q.answer
+                ? `${q.correctRate}%가 내 1위를 맞혔어요. 취향이 잘 드러나는 편이네요!`
+                : `사람들은 내가 ${q.mostPicked}을(를) 가장 많이 들었을 거라고 생각했어요. 실제 1위를 맞힌 사람은 ${q.correctRate}%뿐이에요!`}
+            </p>
+          </div>
+        )}
+
+        <div className="card paper stack" style={{ paddingBottom: 20 }}>
+          <div className="section-title"><span className="n">SHARE.</span><b>내 퀴즈 공유하기</b></div>
+          <button className="btn" onClick={story}>스토리용 이미지 만들기</button>
+          <button className="btn" style={{ background: "var(--black)", borderColor: "var(--black)", color: "#fff", boxShadow: "none" }} onClick={() => copy(quizUrl, "퀴즈 링크를 복사했어요!")}>퀴즈 링크 복사</button>
+          {!q.playable && <p className="muted small">일반 게임 출제에 동의하지 않아서, 링크로 들어온 사람만 풀 수 있어요.</p>}
+        </div>
+
+        <div className="card stack">
+          <h3>내 기록 링크 (나만 보관)</h3>
+          <p className="muted small">
+            인스타 앱 안에서 만든 기록은 사파리·크롬에서 안 보일 수 있어요. 이 링크를 열면 어디서든 내 퀴즈와 점수를 다시 볼 수 있어요.
+            다른 사람에게 공유하지 마세요.
+          </p>
+          <button className="btn ghost small" onClick={() => copy(ownerUrl, "내 기록 링크를 복사했어요. 메모장 등에 보관해 주세요.")}>내 기록 링크 복사</button>
+        </div>
+
+        {note && <p className="center small" style={{ color: "var(--accent)" }}>{note}</p>}
+
+        <details className="card">
+          <summary className="muted small" style={{ cursor: "pointer" }}>다른 사람에게 보이는 내 퀴즈 미리보기</summary>
+          <div style={{ marginTop: 12 }}><QuizCard quiz={q} /></div>
+        </details>
+
+        <Link className="btn ghost" href="/play">게임 계속하기</Link>
+        <button className="link" onClick={del}>내 데이터 삭제하기</button>
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,65 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import Top from "./_components/Top";
+import Hero from "./_components/Hero";
+import { api } from "@/lib/client";
+
+const TICKER = "GUESS MY NO.1. · LAB CHASM 2026 YEAR-END · SPOTIFY · APPLE MUSIC · MELON · ";
+
+export default function Home() {
+  const [me, setMe] = useState(undefined);
+  useEffect(() => {
+    api("/api/me").then((r) => setMe(r.data.player || null));
+  }, []);
+  const hasQuiz = !!me?.myQuiz;
+
+  return (
+    <>
+      <Top right="2026 YEAR-END" />
+      <main className="page">
+        <Hero className="home" label="LAB CHASM 2026" art="dancers">
+          <h1 className="hero-ko">음악 연말결산<br />취향 감별 <span className="en">Quiz</span></h1>
+          <p className="lead" style={{ fontSize: 18, marginTop: 14, position: "relative" }}>
+            내가 올해 가장 많이 들은 아티스트,<br />다른 사람이 맞힐 수 있을까?
+          </p>
+        </Hero>
+
+        <div className="marquee" aria-hidden><span>{TICKER.repeat(4)}</span></div>
+
+        <p className="muted">
+          내 연말 결산을 올리고, 다른 리스너의 1위도 맞혀보세요.
+        </p>
+
+        <div className="steps">
+          <Step n="01" t="내 연말 결산 올리기" d="Spotify · Apple Music · Melon" />
+          <Step n="02" t="다른 사람의 1위 맞히기" d="2위 이하 기록을 보고 4지선다로" />
+          <Step n="03" t="내 퀴즈 공유하기" d="친구들은 내 1위를 맞힐 수 있을까?" />
+        </div>
+
+        <div className="spacer" />
+        {me === undefined ? null : hasQuiz ? (
+          <div className="stack" style={{ gap: 14 }}>
+            <Link className="btn" href="/play">{me.firstGame?.done ? "계속 플레이하기" : "게임 이어하기"}</Link>
+            {me.firstGame?.done && <Link className="btn ghost" href="/result">내 점수 · 랭킹</Link>}
+            <Link className="btn ghost" href="/me">내 퀴즈 응답 보기</Link>
+          </div>
+        ) : (
+          <Link className="btn" href="/upload">내 연말 결산 올리고 시작하기</Link>
+        )}
+      </main>
+    </>
+  );
+}
+
+function Step({ n, t, d }) {
+  return (
+    <div className="step">
+      <span className="n">{n}</span>
+      <div>
+        <h3 style={{ fontSize: 16 }}>{t}</h3>
+        <p className="muted small">{d}</p>
+      </div>
+    </div>
+  );
+}

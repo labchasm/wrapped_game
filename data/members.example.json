@@ -1,0 +1,73 @@
+{
+  "_note": "예시 파일. 실제 멤버 데이터(data/members.json)는 퀴즈 정답이 들어 있어 저장소에 올리지 않아요. 이 파일을 복사해 data/members.json 으로 만들고 채운 뒤 `npm run seed`.",
+  "members": [
+    {
+      "label": "랩캐즘 멤버 A",
+      "source": "원본 이미지 파일명 (메모용)",
+      "wrapped": {
+        "platform": "Apple Music",
+        "artists": [
+          {
+            "name": "1위 아티스트(정답)"
+          },
+          {
+            "name": "2위"
+          },
+          {
+            "name": "3위"
+          }
+        ],
+        "songs": [
+          {
+            "title": "곡 제목",
+            "artist": "곡 아티스트",
+            "artist_guessed": false
+          }
+        ],
+        "albums": [
+          {
+            "title": "앨범",
+            "artist": "앨범 아티스트"
+          }
+        ],
+        "minutes": 12345,
+        "genre": null
+      },
+      "distractors": [
+        "오답 보기 1",
+        "오답 보기 2",
+        "오답 보기 3"
+      ]
+    },
+    {
+      "label": "랩캐즘 멤버 B",
+      "source": "",
+      "wrapped": {
+        "platform": "Melon",
+        "artists": [
+          {
+            "name": "1위",
+            "temperature": 92
+          },
+          {
+            "name": "2위",
+            "temperature": 90
+          },
+          {
+            "name": "3위",
+            "temperature": 88
+          }
+        ],
+        "songs": [],
+        "albums": [],
+        "minutes": null,
+        "genre": null
+      },
+      "distractors": [
+        "오답 보기 1",
+        "오답 보기 2",
+        "오답 보기 3"
+      ]
+    }
+  ]
+}
