@@ -3,6 +3,7 @@
 import { readFile } from "node:fs/promises";
 import { insert, remove, select, backend } from "../lib/store.js";
 import { createSubmissionAndQuiz, sanitizeWrapped, validateWrapped } from "../lib/quiz.js";
+import { removeQuizImage } from "../lib/images.js";
 
 // data/members.json 은 퀴즈 정답이 들어 있어 git 에 올리지 않음 (형식은 data/members.example.json 참고)
 const file = new URL("../data/members.json", import.meta.url);
@@ -16,6 +17,9 @@ console.log(`저장소: ${backend}`);
 
 if (reset) {
   const old = await select("players", { is_member: true });
+  // 사진 문제 이미지도 같이 지움
+  const oldQuizzes = old.length ? await select("quizzes", { player_id: { in: old.map((p) => p.id) } }, "clues") : [];
+  for (const q of oldQuizzes) if (q.clues?.image?.url) await removeQuizImage(q.clues.image.url).catch(() => {});
   if (old.length) await remove("players", { id: { in: old.map((p) => p.id) } });
   console.log(`기존 멤버 ${old.length}명 삭제`);
 }

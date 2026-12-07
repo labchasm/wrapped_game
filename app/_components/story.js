@@ -1,7 +1,7 @@
 // 인스타 스토리용 공유 이미지 (1080x1920). 정답은 절대 그리지 않음.
-// 디자인: 검정 배경 + 흰 가이드북 블록(로고·에셋) + 단서 + 보기 + 초록 버튼.
-// 아래쪽(약 1740~1880)은 인스타 링크 스티커 붙일 자리로 비워 둠.
-const W = 1080, H = 1920, X = 60, CW = W - X * 2;
+// 디자인: 검정 배경 + 흰 가이드북 블록(로고·에셋·질문) + 단서 + 보기 + 초록 버튼.
+// 아래쪽(약 1720~1880)은 인스타 링크 스티커 붙일 자리로 비워 둠.
+const W = 1080, H = 1920, X = 100, CW = W - X * 2;
 const C = { black: "#101010", green: "#18D85F", blue: "#1393FD", red: "#FB2E46", pink: "#EA69FF", white: "#ffffff", muted: "#9a9a9a", line: "#333333", paperMuted: "#6b6b6b" };
 const PLATFORM = { Spotify: C.green, "Apple Music": C.red, Melon: C.green };
 const F = {
@@ -68,11 +68,11 @@ export async function makeStoryImage(quiz) {
   g.textAlign = "left";
 
   // 흰 가이드북 블록
-  const py = 200, ph = 660;
+  const py = 200, ph = 500;
   g.fillStyle = C.white;
   g.fillRect(X, py, CW, ph);
   if (art) {
-    const ah = 300, aw = (art.width / art.height) * ah;
+    const ah = 270, aw = (art.width / art.height) * ah;
     g.drawImage(art, X + CW - aw - 30, py + 30, aw, ah);
   }
   // 라벨: 플랫폼 태그
@@ -89,20 +89,16 @@ export async function makeStoryImage(quiz) {
   tag(c.platform || "2026", PLATFORM[c.platform] || C.black, c.platform === "Apple Music" ? C.white : C.black);
 
   g.fillStyle = C.black;
-  g.font = F.head(170);
-  g.fillText("GUESS", X + 44, py + 300);
-  g.fillText("MY NO.1.", X + 44, py + 462);
-  g.fillStyle = C.black;
-  fitText(g, who, X + 50, py + 552, CW - 100, (s) => F.ko(800, s), 50);
-  g.font = F.ko(800, 50);
+  fitText(g, who, X + 50, py + 368, CW - 100, (s) => F.ko(800, s), 62);
+  g.font = F.ko(800, 62);
   const q1 = "2026년 ", q2 = "1위", q3 = " 아티스트는?";
   let qx = X + 50;
-  const qy = py + 618;
+  const qy = py + 450;
   g.fillText(q1, qx, qy);
   qx += g.measureText(q1).width;
   const w2 = g.measureText(q2).width;
   g.fillStyle = C.green;
-  g.fillRect(qx - 4, qy - 44, w2 + 8, 56);
+  g.fillRect(qx - 6, qy - 56, w2 + 12, 72);
   g.fillStyle = C.black;
   g.fillText(q2, qx, qy);
   g.fillText(q3, qx + w2, qy);
@@ -117,7 +113,7 @@ export async function makeStoryImage(quiz) {
   g.fillText("최애 아티스트", X + 52, y);
   y += 28;
   const rows = [{ rank: 1, name: "? ? ?" }, ...c.artists].slice(0, 5);
-  const rh = 70;
+  const rh = 92;
   rows.forEach((a) => {
     const top = y;
     if (a.rank === 1) {
@@ -129,32 +125,32 @@ export async function makeStoryImage(quiz) {
     }
     const ink = a.rank === 1 ? C.black : C.white;
     g.fillStyle = a.rank === 1 ? C.black : C.muted;
-    g.font = F.head(44);
-    g.fillText(String(a.rank), X + 24, top + 52);
+    g.font = F.head(50);
+    g.fillText(String(a.rank), X + 24, top + 66);
     g.fillStyle = ink;
     if (a.rank === 1) {
-      g.font = F.head(48);
-      g.fillText("? ? ?", X + 96, top + 54);
+      g.font = F.head(56);
+      g.fillText("? ? ?", X + 100, top + 68);
     } else {
-      fitText(g, a.name, X + 96, top + 50, CW - 260, (s) => F.body(700, s), 42);
+      fitText(g, a.name, X + 100, top + 63, CW - 230, (s) => F.body(700, s), 46);
     }
     if (a.temperature != null) {
       g.fillStyle = C.green;
-      g.font = F.head(42);
+      g.font = F.head(48);
       g.textAlign = "right";
-      g.fillText(`${a.temperature}°`, X + CW - 24, top + 52);
+      g.fillText(`${a.temperature}°`, X + CW - 24, top + 66);
       g.textAlign = "left";
     }
     y += rh;
   });
 
   // 보기 2x2
-  y += 76;
+  y += 88;
   g.fillStyle = C.white;
-  g.font = F.head(44);
+  g.font = F.head(48);
   g.fillText("WHO'S MY NO.1?", X, y);
   y += 24;
-  const gap = 16, bw = (CW - gap) / 2, bh = 92;
+  const gap = 18, bw = (CW - gap) / 2, bh = 118;
   quiz.options.slice(0, 4).forEach((o, i) => {
     const bx = X + (i % 2) * (bw + gap);
     const by = y + Math.floor(i / 2) * (bh + gap);
@@ -162,19 +158,19 @@ export async function makeStoryImage(quiz) {
     g.lineWidth = 3;
     g.strokeRect(bx + 1.5, by + 1.5, bw - 3, bh - 3);
     g.fillStyle = C.white;
-    g.fillRect(bx, by, 72, bh);
+    g.fillRect(bx, by, 78, bh);
     g.fillStyle = C.black;
-    g.font = F.head(48);
+    g.font = F.head(54);
     g.textAlign = "center";
-    g.fillText("ABCD"[i], bx + 36, by + 64);
+    g.fillText("ABCD"[i], bx + 39, by + 79);
     g.textAlign = "left";
     g.fillStyle = C.white;
-    fitText(g, o.name, bx + 96, by + 60, bw - 120, (s) => F.body(700, s), 38, 22);
+    fitText(g, o.name, bx + 100, by + 75, bw - 118, (s) => F.body(700, s), 40, 22);
   });
-  y += bh * 2 + gap + 50;
+  y += bh * 2 + gap + 56;
 
   // 초록 버튼 (오프셋 그림자)
-  const bh2 = 100;
+  const bh2 = 116;
   g.fillStyle = C.white;
   g.fillRect(X + 10, y + 10, CW, bh2);
   g.fillStyle = C.green;
@@ -185,7 +181,7 @@ export async function makeStoryImage(quiz) {
   g.fillStyle = C.black;
   g.font = F.ko(800, 48);
   g.textAlign = "center";
-  g.fillText("링크 눌러서 정답 맞히기", W / 2, y + 66);
+  g.fillText("링크 눌러서 정답 맞히기", W / 2, y + 76);
   g.textAlign = "left";
 
   // 맨 아래 띠

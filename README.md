@@ -47,7 +47,11 @@ npm run dev                     # http://localhost:3000
 ```bash
 npm run seed         # 없는 멤버 문제만 추가
 npm run seed:reset   # 멤버 문제를 지우고 다시 넣기 (오답 보기를 고친 뒤)
+npm run member-images          # 멤버 문제를 사진 문제로 (seed 다음에 실행)
+npm run member-images -- --force   # 사진을 다시 만들기 (가릴 위치를 고친 뒤)
 ```
+
+`member-images` 는 `data/members.json` 의 `source`(원본 캡처 파일 이름)를 저장소 **상위 폴더**에서 찾아요 (다른 폴더면 `--dir 폴더경로`). 원본은 올리지 않고 1위를 가린 사진만 저장해요.
 
 `.env.local` 에 Supabase 키가 있으면 **운영 DB에 바로 들어가요.** 주의하세요.
 
@@ -114,6 +118,7 @@ public/examples/       업로드 안내 예시 (멤버 결산 캡처를 블러 �
 public/fonts/          카트고딕 웹폰트 (한글 2,350자 서브셋, 웹 임베딩 허용 확인됨)
 supabase/schema.sql    DB 스키마
 scripts/seed-members.mjs   멤버 문제 등록
+scripts/member-images.mjs  멤버 문제에 가린 사진 붙이기
 ```
 
 ## 5. 핵심 규칙
