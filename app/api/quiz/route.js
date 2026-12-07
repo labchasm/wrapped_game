@@ -27,6 +27,7 @@ export const POST = route(async (req) => {
     nickname,
     consentGame: !!body.consentGame,
     consentContent: !!body.consentContent,
+    follower: body.follower === true,
   });
   return json({ quizId: quiz.id });
 });

@@ -152,3 +152,5 @@ scripts/member-images.mjs  멤버 문제에 가린 사진 붙이기
 Supabase 대시보드 → Table Editor 에서 각 테이블을 CSV로 내려받으면 됩니다.
 - `submissions` + `submission_items`: 실제 청취 데이터 (`consent_content = true` 인 것만 콘텐츠에 사용)
 - `quiz_options` + `answers`: 어떤 보기가 나왔고 무엇을 골랐는지 (취향 인식 데이터)
+- 랩캐즘 팔로워 체크: `submissions.raw` 안의 `follower: true` (확인 화면 "랩캐즘 팔로워입니다!", 기본 해제, 자기 신고라 실제 팔로우 여부는 모름). SQL Editor 에서 세기:
+  `select count(*) from submissions where raw->>'follower' = 'true';`

@@ -37,6 +37,7 @@ export default function Confirm() {
   const router = useRouter();
   const [w, setW] = useState(null);
   const [nickname, setNickname] = useState("");
+  const [follower, setFollower] = useState(false);
   const [agree, setAgree] = useState({ required: false, game: true, content: true });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -81,7 +82,7 @@ export default function Confirm() {
     const r = await api("/api/quiz", {
       method: "POST",
       body: {
-        wrapped, nickname, consentRequired: agree.required, consentGame: agree.game, consentContent: agree.content,
+        wrapped, nickname, consentRequired: agree.required, consentGame: agree.game, consentContent: agree.content, follower,
         extracted: w.extracted,
         image: photo && usePhoto ? { dataUrl: photo.dataUrl, token: photo.token } : null,
       },
@@ -200,6 +201,10 @@ export default function Confirm() {
             <input className="input" value={nickname} maxLength={30} placeholder="예: labchasm" onChange={(e) => setNickname(e.target.value)} />
             <p className="muted small">공유 퀴즈에 “@닉네임 님의 1위는?”으로 보여요. 비우면 익명이에요.</p>
           </div>
+          <label className="check">
+            <input type="checkbox" checked={follower} onChange={(e) => setFollower(e.target.checked)} />
+            <span>랩캐즘 팔로워입니다!</span>
+          </label>
         </div>
 
         <div className="card stack">
