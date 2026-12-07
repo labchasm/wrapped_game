@@ -4,6 +4,7 @@ import { useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
+import { blobToDataUrl, setImageDraft } from "@/lib/imageDraft";
 
 // 업로드 안내용 예시: 멤버 결산 캡처에서 이름·숫자·사진을 블러 처리하고 필요한 영역을 초록 박스로 표시한 이미지
 // (원본을 그대로 쓰면 멤버 퀴즈 정답이 보이므로 블러 필수)
@@ -36,6 +37,7 @@ export default function Upload() {
 
   const goManual = () => {
     sessionStorage.setItem("wg_draft", JSON.stringify({ platform, from: "manual" }));
+    setImageDraft(null);
     router.push("/confirm");
   };
 
@@ -44,11 +46,14 @@ export default function Upload() {
     setBusy(true);
     setError("");
     const form = new FormData();
-    form.append("image", await shrink(file));
+    const img = await shrink(file);
+    form.append("image", img);
     const r = await api("/api/extract", { method: "POST", form });
     setBusy(false);
     if (r.ok) {
-      sessionStorage.setItem("wg_draft", JSON.stringify({ ...r.data.data, from: "ai" }));
+      sessionStorage.setItem("wg_draft", JSON.stringify({ ...r.data.data, extracted: r.data.extracted, from: "ai" }));
+      // 원본 사진 문제용: 서버가 쓸 수 있다고 한 이미지만 들고 감
+      setImageDraft(r.data.image ? { ...r.data.image, dataUrl: await blobToDataUrl(img) } : null);
       router.push("/confirm");
       return;
     }

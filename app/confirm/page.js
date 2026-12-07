@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
+import { buildClues } from "@/lib/clues";
+import { getImageDraft } from "@/lib/imageDraft";
+import MaskedPreview from "../_components/MaskedPreview";
 
 const SHAPE = {
   Spotify: { artists: 5, songs: 5, albums: 0, minutes: true, genre: true },
@@ -26,6 +29,7 @@ function fromDraft(d) {
     minutes: d.minutes ?? "",
     genre: d.genre ?? "",
     from: d.from,
+    extracted: d.extracted || null,
   };
 }
 
@@ -36,13 +40,18 @@ export default function Confirm() {
   const [agree, setAgree] = useState({ required: false, game: true, content: true });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [image, setImage] = useState(null);
+  const [usePhoto, setUsePhoto] = useState(true);
 
   useEffect(() => {
     // sessionStorage 는 브라우저에서만 읽을 수 있어서 마운트 후 불러옴
     Promise.resolve().then(() => {
       const raw = sessionStorage.getItem("wg_draft");
       if (!raw) return router.replace("/upload");
-      setW(fromDraft(JSON.parse(raw)));
+      const d = JSON.parse(raw);
+      setW(fromDraft(d));
+      const img = d.from === "ai" ? getImageDraft() : null;
+      setImage(img?.platform === d.platform ? img : null);
     });
   }, [router]);
   if (!w) return null;
@@ -51,21 +60,31 @@ export default function Confirm() {
   const set = (key, i, field, value) =>
     setW((p) => ({ ...p, [key]: p[key].map((x, j) => (j === i ? { ...x, [field]: value, ...(field === "artist" ? { artist_guessed: false, artist_checked: null } : {}) } : x)) }));
 
-  async function submit() {
-    setError("");
-    const wrapped = {
+  const toWrapped = () => ({
       platform: w.platform,
       artists: w.artists.filter((a) => a.name.trim()),
       songs: w.songs.filter((x) => x.title.trim()),
       albums: w.albums.filter((x) => x.title.trim()),
       minutes: w.minutes === "" ? null : Number(String(w.minutes).replace(/[^0-9]/g, "")),
       genre: w.genre || null,
-    };
+  });
+  // 사진 문제는 인식한 플랫폼 그대로일 때만
+  const photo = image && image.platform === w.platform ? image : null;
+  const previewWrapped = toWrapped();
+  const previewClues = photo && previewWrapped.artists.length >= 1 ? buildClues(previewWrapped) : null;
+
+  async function submit() {
+    setError("");
+    const wrapped = toWrapped();
     if (wrapped.artists.length < 3) return setError("1~3위 아티스트는 꼭 입력해 주세요.");
     setBusy(true);
     const r = await api("/api/quiz", {
       method: "POST",
-      body: { wrapped, nickname, consentRequired: agree.required, consentGame: agree.game, consentContent: agree.content },
+      body: {
+        wrapped, nickname, consentRequired: agree.required, consentGame: agree.game, consentContent: agree.content,
+        extracted: w.extracted,
+        image: photo && usePhoto ? { dataUrl: photo.dataUrl, token: photo.token } : null,
+      },
     });
     setBusy(false);
     if (r.ok || r.status === 409) {
@@ -159,6 +178,22 @@ export default function Confirm() {
           </div>
         )}
 
+        {previewClues && (
+          <div className="card paper stack" style={{ paddingBottom: 20 }}>
+            <div className="section-title"><span className="n">PHOTO.</span><b>다른 사람에게 보이는 내 문제</b></div>
+            {usePhoto && <MaskedPreview dataUrl={photo.dataUrl} clues={previewClues} card={photo.card} />}
+            <div className="tabs two">
+              <button className={usePhoto ? "on" : ""} onClick={() => setUsePhoto(true)}>사진으로 내기</button>
+              <button className={!usePhoto ? "on" : ""} onClick={() => setUsePhoto(false)}>글자로 내기</button>
+            </div>
+            <p className="muted small" style={{ color: "var(--paper-muted)" }}>
+              {usePhoto
+                ? "초록·검정 칸으로 1위를 가려요. 1위 아티스트가 보이는 곳이 있으면 '글자로 내기'를 골라주세요."
+                : "결산 사진 대신 아티스트·곡 이름으로 문제를 내요."}
+            </p>
+          </div>
+        )}
+
         <div className="card stack">
           <div className="field">
             <label>닉네임 또는 인스타 ID (선택)</label>
@@ -174,13 +209,13 @@ export default function Confirm() {
           </label>
           <label className="check">
             <input type="checkbox" checked={agree.game} onChange={(e) => setAgree({ ...agree, game: e.target.checked })} />
-            <span>(선택) 내 결산이 다른 참여자의 게임 문제로 출제되는 데 동의해요.</span>
+            <span>(선택) 내 결산(1위를 가린 사진 포함)이 다른 참여자의 게임 문제로 출제되는 데 동의해요.</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={agree.content} onChange={(e) => setAgree({ ...agree, content: e.target.checked })} />
             <span>(선택) 랩캐즘 연말 콘텐츠의 익명 통계로 활용되는 데 동의해요.</span>
           </label>
-          <p className="muted small">계정 정보는 받지 않으며, 내 퀴즈 화면에서 언제든 삭제할 수 있어요.</p>
+          <p className="muted small">계정 정보는 받지 않아요. 원본 사진은 저장하지 않고 1위를 가린 사진만 저장하며, 내 퀴즈 화면에서 언제든 삭제할 수 있어요.</p>
         </div>
 
         {error && <p className="error">{error}</p>}

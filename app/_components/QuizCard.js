@@ -10,10 +10,22 @@ export default function QuizCard({ quiz, reveal }) {
     <div className="stack" style={{ gap: 14 }}>
       <div className="row">
         <span className={`tag ${PLATFORM_TAG[c.platform] || ""}`}>{c.platform}</span>
-        {quiz.isMember && <span className="tag pink">랩캐즘 멤버</span>}
       </div>
       <p className="q-title">{who} 2026년에 <em>가장 많이</em> 들은 아티스트는?</p>
 
+      {c.image ? (
+        // 원본 결산 사진 (1위는 서버에서 이미 가려서 저장됨)
+        <img className="quiz-img" src={c.image.url} width={c.image.width} height={c.image.height} alt="1위를 가린 결산 화면" />
+      ) : (
+        <TextClues c={c} reveal={reveal} />
+      )}
+    </div>
+  );
+}
+
+function TextClues({ c, reveal }) {
+  return (
+    <>
       <div className="card paper">
         <Title n="A" t="최애 아티스트" />
         <div className="clue-list">
@@ -32,7 +44,6 @@ export default function QuizCard({ quiz, reveal }) {
       </div>
 
       {c.songs.length > 0 && <ItemList n="B" title="최애 곡" items={c.songs} />}
-      {c.albums.length > 0 && <ItemList n={c.songs.length ? "C" : "B"} title="최애 앨범" items={c.albums} />}
 
       {(c.minutes != null || c.genre) && (
         <div className="stats">
@@ -44,7 +55,7 @@ export default function QuizCard({ quiz, reveal }) {
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }
 

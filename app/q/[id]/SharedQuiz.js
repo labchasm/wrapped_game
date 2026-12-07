@@ -11,7 +11,7 @@ export default function SharedQuiz({ id }) {
   const router = useRouter();
   const [data, setData] = useState(null);
   const [result, setResult] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState(null);
   const [error, setError] = useState("");
   const shownAt = useRef(0);
 
@@ -26,9 +26,9 @@ export default function SharedQuiz({ id }) {
   }, [id, router]);
 
   async function pick(optionId) {
-    setBusy(true);
+    if (picked) return;
+    setPicked(optionId);
     const r = await api("/api/answer", { method: "POST", body: { quizId: id, optionId, ms: performance.now() - shownAt.current, route: "share" } });
-    setBusy(false);
     if (!r.ok) return setError(r.data.error || "답을 저장하지 못했어요.");
     setResult(r.data);
   }
@@ -48,7 +48,7 @@ export default function SharedQuiz({ id }) {
             <p className="center" style={{ fontWeight: 800 }}>{result.correct ? "정답! 취향을 꿰뚫고 있네요" : `땡! 정답은 ${answer}`}</p>
           </div>
         )}
-        <Options options={data.quiz.options} onPick={pick} result={result} busy={busy} />
+        <Options options={data.quiz.options} onPick={pick} result={result} picked={picked} />
         {result && (
           <div className="paper stack" style={{ marginTop: 8 }}>
             <p className="label">YOUR TURN</p>

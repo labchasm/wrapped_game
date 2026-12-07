@@ -12,13 +12,20 @@ export default function Play() {
   const router = useRouter();
   const [q, setQ] = useState(null);
   const [result, setResult] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState(null);
+  const [loadingNext, setLoadingNext] = useState(false);
   const [error, setError] = useState("");
   const shownAt = useRef(0);
+  const prefetched = useRef(null); // 정답을 보는 동안 미리 받아둔 다음 문제
 
   const load = useCallback(async () => {
-    const r = await api("/api/game/next");
+    setLoadingNext(true);
+    const pending = prefetched.current;
+    prefetched.current = null;
+    const r = await (pending || api("/api/game/next"));
+    setLoadingNext(false);
     setResult(null);
+    setPicked(null);
     setError("");
     if (r.status === 401) return router.replace("/upload");
     if (!r.ok) return setError(r.data.error || "문제를 불러오지 못했어요.");
@@ -33,14 +40,26 @@ export default function Play() {
   }, [load]);
 
   async function pick(optionId) {
-    setBusy(true);
+    if (picked) return;
+    setPicked(optionId); // 누르자마자 표시 (채점은 서버에서)
     const r = await api("/api/answer", {
       method: "POST",
       body: { quizId: q.quiz.id, optionId, ms: performance.now() - shownAt.current, route: "game" },
     });
-    setBusy(false);
-    if (!r.ok) return setError(r.data.error || "답을 저장하지 못했어요.");
+    if (!r.ok) {
+      setPicked(null);
+      return setError(r.data.error || "답을 저장하지 못했어요.");
+    }
     setResult(r.data);
+    if (!r.data.firstGameFinished) {
+      const next = api("/api/game/next");
+      prefetched.current = next;
+      // 다음 문제가 사진 문제면 사진도 미리 받아둠
+      next.then((n) => {
+        const url = n.ok && n.data.quiz?.clues?.image?.url;
+        if (url) new Image().src = url;
+      });
+    }
   }
 
   if (error) return <Shell><p className="error">{error}</p><button className="btn ghost" onClick={load}>다시 시도</button></Shell>;
@@ -78,13 +97,13 @@ export default function Play() {
             <p className="center" style={{ fontWeight: 800 }}>{result.correct ? "정답이에요!" : `아쉬워요! 정답은 ${answer}`}</p>
           </div>
         )}
-        <Options options={q.quiz.options} onPick={pick} result={result} busy={busy} />
+        <Options options={q.quiz.options} onPick={pick} result={result} picked={picked} />
         {result && (
           result.firstGameFinished ? (
             <Link className="btn" href="/result">결과 보기</Link>
           ) : (
             <div className="stack">
-              <button className="btn" onClick={load}>다음 문제</button>
+              <button className="btn" onClick={load} disabled={loadingNext}>{loadingNext ? "불러오는 중…" : "다음 문제"}</button>
               {q.mode === "extra" && <Link className="btn ghost" href="/result">그만하고 랭킹 보기</Link>}
             </div>
           )

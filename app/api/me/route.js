@@ -1,6 +1,7 @@
 import { json, route, currentPlayer } from "@/lib/http";
 import { playerSummary } from "@/lib/game";
-import { remove } from "@/lib/store";
+import { remove, select } from "@/lib/store";
+import { removeQuizImage } from "@/lib/images";
 import { cookies } from "next/headers";
 import { COOKIE } from "@/lib/game";
 
@@ -14,6 +15,8 @@ export const GET = route(async () => {
 export const DELETE = route(async () => {
   const player = await currentPlayer();
   if (!player) return json({ ok: true });
+  const mine = await select("quizzes", { player_id: player.id }, "clues");
+  await Promise.all(mine.map((q) => q.clues?.image?.url && removeQuizImage(q.clues.image.url).catch(() => {})));
   await remove("players", { id: player.id });
   (await cookies()).delete(COOKIE);
   return json({ ok: true });

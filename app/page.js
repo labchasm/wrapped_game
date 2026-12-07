@@ -25,6 +25,17 @@ export default function Home() {
           </p>
         </Hero>
 
+        {/* 시작 버튼은 첫 화면 안에 보이게 히어로 바로 아래 */}
+        {hasQuiz ? (
+          <div className="stack" style={{ gap: 14 }}>
+            <Link className="btn" href="/play">{me.firstGame?.done ? "계속 플레이하기" : "게임 이어하기"}</Link>
+            {me.firstGame?.done && <Link className="btn ghost" href="/result">내 점수 · 랭킹</Link>}
+            <Link className="btn ghost" href="/me">내 퀴즈 응답 보기</Link>
+          </div>
+        ) : (
+          <Link className="btn" href="/upload">내 연말 결산 올리고 시작하기</Link>
+        )}
+
         <div className="marquee" aria-hidden><span>{TICKER.repeat(4)}</span></div>
 
         <p className="muted">
@@ -37,16 +48,6 @@ export default function Home() {
           <Step n="03" t="내 퀴즈 공유하기" d="친구들은 내 1위를 맞힐 수 있을까?" />
         </div>
 
-        <div className="spacer" />
-        {me === undefined ? null : hasQuiz ? (
-          <div className="stack" style={{ gap: 14 }}>
-            <Link className="btn" href="/play">{me.firstGame?.done ? "계속 플레이하기" : "게임 이어하기"}</Link>
-            {me.firstGame?.done && <Link className="btn ghost" href="/result">내 점수 · 랭킹</Link>}
-            <Link className="btn ghost" href="/me">내 퀴즈 응답 보기</Link>
-          </div>
-        ) : (
-          <Link className="btn" href="/upload">내 연말 결산 올리고 시작하기</Link>
-        )}
       </main>
     </>
   );

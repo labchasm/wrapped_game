@@ -36,7 +36,7 @@ export async function makeStoryImage(quiz) {
   const c = quiz.clues;
   const who = quiz.nickname ? `@${quiz.nickname}의` : "이 리스너의";
   const names = [...c.artists.map((a) => a.name), ...quiz.options.map((o) => o.name)].join("");
-  const ko = `${who} 2026년 1위 아티스트는? 링크 눌러서 정답 맞히기 최애 아티스트 랩캐즘 멤버`;
+  const ko = `${who} 2026년 1위 아티스트는? 링크 눌러서 정답 맞히기 최애 아티스트`;
   await Promise.all([
     document.fonts.load(F.head(100), "GUESS MY NO.1. LAB CHASM 0123456789?ABCD"),
     document.fonts.load(F.ko(800, 50), ko),
@@ -75,7 +75,7 @@ export async function makeStoryImage(quiz) {
     const ah = 300, aw = (art.width / art.height) * ah;
     g.drawImage(art, X + CW - aw - 30, py + 30, aw, ah);
   }
-  // 라벨: 플랫폼 태그 + 멤버 태그
+  // 라벨: 플랫폼 태그
   let tx = X + 50;
   const tag = (text, bg, fg) => {
     g.font = F.body(800, 28);
@@ -87,7 +87,6 @@ export async function makeStoryImage(quiz) {
     tx += w + 12;
   };
   tag(c.platform || "2026", PLATFORM[c.platform] || C.black, c.platform === "Apple Music" ? C.white : C.black);
-  if (quiz.isMember) tag("랩캐즘 멤버", C.pink, C.black);
 
   g.fillStyle = C.black;
   g.font = F.head(170);

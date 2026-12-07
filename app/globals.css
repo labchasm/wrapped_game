@@ -157,6 +157,10 @@ p { line-height: 1.4; }
 .opt.wrong .bar { background: rgba(0,0,0,.15); }
 .opt.wrong .key, .opt.wrong .muted { color: #fff; }
 .opt.dim { opacity: .55; }
+.opt.picked { background: var(--text); color: var(--black); transition: none; }
+.opt.picked .key { color: var(--black); }
+.spin { width: 18px; height: 18px; flex: none; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .progress { display: grid; grid-template-columns: repeat(var(--n, 10), 1fr); gap: 3px; }
 .progress > i { display: block; height: 6px; background: var(--surface-2); }
 .progress > i.on { background: var(--accent); }
@@ -198,3 +202,12 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 .hero h1.hero-ko .en { font-family: var(--font-head); font-weight: 400; letter-spacing: 0; }
 .hero.home .art { height: 190px; top: 10px; right: -4px; }
 .example-img { display: block; width: 62%; max-width: 240px; margin: 4px auto 0; border: 2px solid var(--paper-ink); }
+
+/* 원본 사진 문제 */
+.quiz-img { display: block; width: 100%; height: auto; border: 2px solid var(--text); background: var(--surface); }
+.paper .quiz-img { border-color: var(--paper-ink); }
+.tabs.two { grid-template-columns: repeat(2, 1fr); }
+.paper .tabs { border-color: var(--paper-ink); }
+.paper .tabs button { color: var(--paper-ink); }
+.paper .tabs button + button { border-left-color: var(--paper-ink); }
+.paper .tabs button.on { background: var(--paper-ink); color: #fff; }

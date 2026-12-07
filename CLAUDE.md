@@ -23,7 +23,8 @@ LAB CHASM 2026 연말 결산 퀴즈 "GUESS MY NO.1." — 결산 캡처를 올리
 - **`.env.local` 이나 키 값을 출력·커밋하지 않기** — `ANTHROPIC_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. 키 이름만 확인할 땐 값이 안 보이게
 - **Supabase 키를 브라우저 코드에 넣지 않기** — DB 접근은 서버(`lib/store.js`)에서만. RLS 켜고 정책 없음
 - **정답(`is_correct`)을 답하기 전에 브라우저로 보내지 않기** — `publicQuiz()` 를 거쳐서만 퀴즈를 내보냄
-- **원본 결산 이미지를 저장하지 않기** — 1위 아티스트 사진이 들어 있음
+- **원본 결산 이미지를 저장하지 않기** — 1위 아티스트 사진이 들어 있음. 게임용으로는 서버에서 1위를 가린 버전(`lib/maskImage.js`)만 저장 (Supabase Storage `quiz-images`)
+- **가릴 위치(`lib/masks.js`)를 바꾸면 실제 캡처로 확인하기** — 위치가 어긋나면 정답이 그대로 보임
 - **멤버 결산 원본 이미지를 블러 없이 화면·저장소에 쓰지 않기**
 - **운영 DB에 테스트 데이터를 남기지 않기** — `.env.local` 에 Supabase 키가 있으면 로컬 개발도 운영 DB를 씀. 테스트 후 지우거나, 키를 비우고 로컬 JSON 모드로 테스트. 운영자 데이터 삭제는 먼저 물어보기
 - 운영자 허락 없이 `git push`, `vercel deploy --prod` 하지 않기
@@ -34,7 +35,8 @@ LAB CHASM 2026 연말 결산 퀴즈 "GUESS MY NO.1." — 결산 캡처를 올리
 - **API는 `lib/http.js` 의 `route()` 로 감싸기** — 오류 처리와 `UserFacingError`(사용자에게 보여줄 한국어 메시지) 처리가 들어 있음
 - **Claude API는 `lib/claude.js` 에서만.** 모델 `claude-opus-5-5`, 구조화 출력(`output_config.format` json_schema). 이미지 인식 결과는 `cleanExtract()` 로 정리
 - **아티스트 이름 비교는 `lib/artists.js` 의 `sameArtist`·`creditsInclude`** 사용 (대소문자·괄호·피처링 처리). 직접 문자열 비교하지 않기
-- **1위를 가리는 규칙은 `lib/quiz.js` 의 `buildClues()`** — 1위 아티스트 곡·앨범은 `masked`, 추정 아티스트(`artist_guessed`)는 단서에 표시 안 함
+- **1위를 가리는 규칙은 `lib/clues.js` 의 `buildClues()`** — 1위 아티스트 곡·앨범은 `masked`, 추정 아티스트(`artist_guessed`)는 단서에 표시 안 함. 사진 문제도 같은 `masked` 기준으로 줄을 가림
+- **브라우저·서버 공용 파일**(`lib/names.js`, `lib/clues.js`, `lib/masks.js`)에는 서버 전용 코드(store, fs, sharp)를 import 하지 않기
 - **페이지는 클라이언트 컴포넌트 + API 호출** (`lib/client.js` 의 `api()`). `useEffect` 안에서 바로 `setState` 하면 ESLint(`react-hooks/set-state-in-effect`)가 막음 → `await` 뒤나 `setTimeout` 으로
 - 사용자 식별은 httpOnly 쿠키 `wg_player` (값 = `players.secret`)
 

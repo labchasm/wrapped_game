@@ -82,7 +82,13 @@ export default function Me() {
           <div className="section-title"><span className="n">SHARE.</span><b>내 퀴즈 공유하기</b></div>
           <button className="btn" onClick={story}>스토리용 이미지 만들기</button>
           <button className="btn" style={{ background: "var(--black)", borderColor: "var(--black)", color: "#fff", boxShadow: "none" }} onClick={() => copy(quizUrl, "퀴즈 링크를 복사했어요!")}>퀴즈 링크 복사</button>
-          {!q.playable && <p className="muted small">일반 게임 출제에 동의하지 않아서, 링크로 들어온 사람만 풀 수 있어요.</p>}
+          {!q.playable && (
+            <p className="muted small" style={{ color: "var(--paper-muted)" }}>
+              {q.unlistedReason === "unverified"
+                ? "직접 입력한 아티스트 중 애플 뮤직에서 찾지 못한 이름이 있어서 일반 게임에는 나오지 않아요. 링크로 들어온 사람은 풀 수 있어요."
+                : "일반 게임 출제에 동의하지 않아서, 링크로 들어온 사람만 풀 수 있어요."}
+            </p>
+          )}
         </div>
 
         <div className="card stack">
