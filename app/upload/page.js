@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Top from "../_components/Top";
-import Hero from "../_components/Hero";
 import { track } from "@/lib/track";
 import { api } from "@/lib/client";
 import { blobToDataUrl, setImageDraft } from "@/lib/imageDraft";
@@ -34,12 +33,23 @@ export default function Upload() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [manualOnly, setManualOnly] = useState(false);
+  const [preview, setPreview] = useState("");
   const g = GUIDE[platform];
 
   // 이미 내 퀴즈가 있는 브라우저면 다시 올릴 필요 없이 첫 화면(내 메뉴)으로
   useEffect(() => {
     api("/api/me").then((r) => r.data.player?.myQuiz && router.replace("/"));
   }, [router]);
+
+  // 이미지를 고르면 작은 미리보기를 보여줌 (맞는 캡처인지 바로 확인)
+  const pickFile = (e) => {
+    const f = e.target.files?.[0] || null;
+    setFile(f);
+    setError("");
+    if (preview) URL.revokeObjectURL(preview);
+    setPreview(f ? URL.createObjectURL(f) : "");
+    if (f) track("upload_pick", { platform });
+  };
 
   const goManual = () => {
     track("manual_input", { platform });
@@ -72,37 +82,35 @@ export default function Upload() {
   return (
     <>
       <Top right="STEP 01 / 03" />
-      <main className="page">
-        <Hero className="compact" label="01. UPLOAD" title={<>Upload<br />your wrapped</>} art="laptop" />
-        <h2>어떤 앱으로 들었나요?</h2>
+      {/* 01·02가 폰 한 화면에 다 보이게: 히어로 없이, 예시는 사진 옆에 설명 */}
+      <main className="page upload-page">
+        <div className="up-step"><span className="n">01</span><h2>연말 결산 이미지 올리기</h2></div>
+        <p className="muted small" style={{ marginTop: -6 }}>쓰는 앱에 따라 이런 이미지를 올리면 돼요!</p>
         <div className="tabs">
           {Object.keys(GUIDE).map((p) => (
             <button key={p} className={p === platform ? "on" : ""} onClick={() => setPlatform(p)}>{p}</button>
           ))}
         </div>
-
-        {/* 할 일(이미지 고르기 → 읽기)을 먼저, 예시는 그 아래 */}
-        <p style={{ fontWeight: 700 }}>{g.where}을 캡처해서 올려주세요</p>
-        <label className="btn ghost" style={{ cursor: "pointer" }}>
-          {file ? `선택됨: ${file.name}` : "이미지 고르기"}
-          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { setFile(e.target.files?.[0] || null); setError(""); if (e.target.files?.[0]) track("upload_pick", { platform }); }} />
+        <div className="card paper up-example">
+          <img src={g.img} alt={`${platform} 예시 화면 (내용은 가려짐)`} />
+          <div>
+            <p style={{ fontWeight: 800 }}>{g.where}</p>
+            <p className="small muted">초록 박스 안 정보가 보이면 돼요: {g.need.join(" · ")}</p>
+            <p className="small muted">1~3위 아티스트는 꼭 보여야 해요.</p>
+          </div>
+        </div>
+        <label className={`btn ghost up-pick${file ? " done" : ""}`}>
+          {preview ? <><img src={preview} alt="" />이미지 올림 · 바꾸려면 누르기</> : "이미지 업로드하기"}
+          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pickFile} />
         </label>
+
+        <div className="up-step" style={{ marginTop: 6 }}><span className="n">02</span><h2>결산 입력하기</h2></div>
         {error && <p className="error">{error}</p>}
         {!manualOnly && (
           <button className="btn" disabled={!file || busy} onClick={submit}>
-            {busy ? "읽는 중…" : "결산 읽기"}
+            {busy ? "읽는 중…" : file ? "결산 입력하기" : "01에서 이미지를 먼저 올려주세요"}
           </button>
         )}
-
-        <div className="card paper stack" style={{ paddingBottom: 18 }}>
-          <h3>이런 화면이면 돼요</h3>
-          <img className="example-img" src={g.img} alt={`${platform} 예시 화면 (내용은 가려짐)`} />
-          <p className="small muted center">초록 박스 안의 정보가 보이면 돼요</p>
-          <ul className="muted small" style={{ paddingLeft: 18 }}>
-            {g.need.map((n) => <li key={n}>{n}</li>)}
-          </ul>
-          <p className="muted small">최소 1~3위 아티스트가 보여야 해요.</p>
-        </div>
 
         <p className="muted small">
           원본은 저장하지 않아요(1위를 가린 사진만 문제로 써요). 글자 인식에는 외부 AI(OpenAI)를 사용해요.

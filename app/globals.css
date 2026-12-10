@@ -242,3 +242,15 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 .img-hint { margin-top: -6px; text-align: center; font-size: 13px; color: var(--muted); }
 .zoom { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.94); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
 .zoom img { max-width: 100%; max-height: 100%; border: 2px solid var(--text); }
+
+/* 업로드 화면: 01 이미지 올리기 / 02 결산 입력하기가 폰 한 화면에 다 보이게 */
+.upload-page { gap: 12px; padding-top: 16px; }
+.up-step { display: flex; align-items: baseline; gap: 10px; }
+.up-step .n { font-family: var(--font-head); font-size: 30px; line-height: 1; color: var(--accent); }
+.up-step h2 { font-size: 22px; }
+.up-example { display: flex; gap: 14px; align-items: center; padding: 12px; }
+.up-example img { width: 96px; flex: none; border: 2px solid var(--paper-ink); }
+.up-example p { margin: 0 0 4px; line-height: 1.4; }
+.up-pick { display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding-top: 14px; padding-bottom: 14px; }
+.up-pick.done { border-color: var(--accent); color: var(--accent); }
+.up-pick img { width: 22px; height: 32px; object-fit: cover; }
