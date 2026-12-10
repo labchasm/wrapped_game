@@ -1,4 +1,5 @@
 import "./globals.css";
+import Track from "./_components/Track";
 
 export const metadata = {
   title: "GUESS MY NO.1. — LAB CHASM",
@@ -12,6 +13,7 @@ export default function RootLayout({ children }) {
     <html lang="ko">
       <body>
         <div className="frame">{children}</div>
+        <Track />
       </body>
     </html>
   );

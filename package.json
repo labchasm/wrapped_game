@@ -9,7 +9,8 @@
     "lint": "eslint",
     "seed": "node --env-file-if-exists=.env.local scripts/seed-members.mjs",
     "seed:reset": "node --env-file-if-exists=.env.local scripts/seed-members.mjs --reset",
-    "member-images": "node --env-file-if-exists=.env.local scripts/member-images.mjs"
+    "member-images": "node --env-file-if-exists=.env.local scripts/member-images.mjs",
+    "dedupe": "node --env-file-if-exists=.env.local scripts/dedupe-quizzes.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

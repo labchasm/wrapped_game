@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
+import { track } from "@/lib/track";
 import { api } from "@/lib/client";
 import { blobToDataUrl, setImageDraft } from "@/lib/imageDraft";
 
@@ -36,6 +37,7 @@ export default function Upload() {
   const g = GUIDE[platform];
 
   const goManual = () => {
+    track("manual_input", { platform });
     sessionStorage.setItem("wg_draft", JSON.stringify({ platform, from: "manual" }));
     setImageDraft(null);
     router.push("/confirm");
@@ -50,6 +52,7 @@ export default function Upload() {
     form.append("image", img);
     const r = await api("/api/extract", { method: "POST", form });
     setBusy(false);
+    track(r.ok ? "extract_ok" : "extract_fail", { platform, status: r.status });
     if (r.ok) {
       sessionStorage.setItem("wg_draft", JSON.stringify({ ...r.data.data, extracted: r.data.extracted, from: "ai" }));
       // 원본 사진 문제용: 서버가 쓸 수 있다고 한 이미지만 들고 감
@@ -85,7 +88,7 @@ export default function Upload() {
 
         <label className="btn ghost" style={{ cursor: "pointer" }}>
           {file ? `선택됨: ${file.name}` : "이미지 고르기"}
-          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { setFile(e.target.files?.[0] || null); setError(""); }} />
+          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { setFile(e.target.files?.[0] || null); setError(""); if (e.target.files?.[0]) track("upload_pick", { platform }); }} />
         </label>
 
         <p className="muted small">

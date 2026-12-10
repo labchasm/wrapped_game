@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import QuizCard from "../_components/QuizCard";
+import { track } from "@/lib/track";
 import { api } from "@/lib/client";
 import { makeStoryImage, shareOrDownload } from "../_components/story";
 
@@ -41,6 +42,7 @@ export default function Me() {
   const story = async () => {
     const blob = await makeStoryImage(q);
     const r = await shareOrDownload(blob, "guess-my-no1.png", quizUrl);
+    track("story_make", { result: String(r || "") });
     if (r === "downloaded") setNote("이미지를 저장했어요. 스토리에 올리고 링크 스티커로 퀴즈 링크를 붙여주세요!");
   };
   const del = async () => {
@@ -81,11 +83,13 @@ export default function Me() {
         <div className="card paper stack" style={{ paddingBottom: 20 }}>
           <div className="section-title"><span className="n">SHARE.</span><b>내 퀴즈 공유하기</b></div>
           <button className="btn" onClick={story}>스토리용 이미지 만들기</button>
-          <button className="btn" style={{ background: "var(--black)", borderColor: "var(--black)", color: "#fff", boxShadow: "none" }} onClick={() => copy(quizUrl, "퀴즈 링크를 복사했어요!")}>퀴즈 링크 복사</button>
+          <button className="btn" style={{ background: "var(--black)", borderColor: "var(--black)", color: "#fff", boxShadow: "none" }} onClick={() => (track("link_copy"), copy(quizUrl, "퀴즈 링크를 복사했어요!"))}>퀴즈 링크 복사</button>
           {!q.playable && (
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>
               {q.unlistedReason === "unverified"
                 ? "직접 입력한 아티스트 중 애플 뮤직에서 찾지 못한 이름이 있어서 일반 게임에는 나오지 않아요. 링크로 들어온 사람은 풀 수 있어요."
+                : q.unlistedReason === "duplicate"
+                ? "같은 결산이 이미 올라와 있어서 일반 게임에는 나오지 않아요. 링크로 들어온 사람은 풀 수 있어요."
                 : "일반 게임 출제에 동의하지 않아서, 링크로 들어온 사람만 풀 수 있어요."}
             </p>
           )}
@@ -97,7 +101,7 @@ export default function Me() {
             인스타 앱 안에서 만든 기록은 사파리·크롬에서 안 보일 수 있어요. 이 링크를 열면 어디서든 내 퀴즈와 점수를 다시 볼 수 있어요.
             다른 사람에게 공유하지 마세요.
           </p>
-          <button className="btn ghost small" onClick={() => copy(ownerUrl, "내 기록 링크를 복사했어요. 메모장 등에 보관해 주세요.")}>내 기록 링크 복사</button>
+          <button className="btn ghost small" onClick={() => (track("owner_link_copy"), copy(ownerUrl, "내 기록 링크를 복사했어요. 메모장 등에 보관해 주세요."))}>내 기록 링크 복사</button>
         </div>
 
         {note && <p className="center small" style={{ color: "var(--accent)" }}>{note}</p>}

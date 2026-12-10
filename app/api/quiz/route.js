@@ -3,7 +3,8 @@ import { json, readJSON, route, currentOrNewPlayer } from "@/lib/http";
 import { buildClues, createSubmissionAndQuiz, sanitizeWrapped, validateWrapped } from "@/lib/quiz";
 import { findCard, renderMasked } from "@/lib/maskImage";
 import { saveQuizImage, verifiedNames, verifyImage } from "@/lib/images";
-import { select, update } from "@/lib/store";
+import { insert, select, update } from "@/lib/store";
+import { deviceInfo } from "@/lib/device";
 
 export const POST = route(async (req) => {
   const body = await readJSON(req);
@@ -13,6 +14,7 @@ export const POST = route(async (req) => {
   if (problem) return json({ error: problem }, 400);
   const nickname = typeof body.nickname === "string" ? body.nickname.trim().replace(/^@+/, "").slice(0, 30) || null : null;
 
+  const device = await deviceInfo();
   const player = await currentOrNewPlayer({ nickname });
   const existing = await select("quizzes", { player_id: player.id });
   if (existing.length) return json({ error: "이미 내 퀴즈를 만들었어요. 다시 만들려면 내 퀴즈 화면에서 삭제해 주세요.", quizId: existing[0].id }, 409);
@@ -28,7 +30,15 @@ export const POST = route(async (req) => {
     consentGame: !!body.consentGame,
     consentContent: !!body.consentContent,
     follower: body.follower === true,
+    device,
   });
+  await insert("events", {
+    player_id: player.id,
+    name: "quiz_created",
+    path: "/confirm",
+    props: { platform: wrapped.platform, photo: !!image, playable: quiz.playable, duplicate: !!quiz.duplicate_of, device: device.label },
+    device_key: device.key,
+  }).catch((e) => console.warn("event 기록 실패", e.message));
   return json({ quizId: quiz.id });
 });
 

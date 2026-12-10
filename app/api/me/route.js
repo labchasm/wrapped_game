@@ -1,6 +1,6 @@
 import { json, route, currentPlayer } from "@/lib/http";
 import { playerSummary } from "@/lib/game";
-import { remove, select } from "@/lib/store";
+import { insert, remove, select } from "@/lib/store";
 import { removeQuizImage } from "@/lib/images";
 import { cookies } from "next/headers";
 import { COOKIE } from "@/lib/game";
@@ -19,5 +19,7 @@ export const DELETE = route(async () => {
   await Promise.all(mine.map((q) => q.clues?.image?.url && removeQuizImage(q.clues.image.url).catch(() => {})));
   await remove("players", { id: player.id });
   (await cookies()).delete(COOKIE);
+  // 누가 지웠는지는 남기지 않고, 삭제가 있었다는 것만 기록
+  await insert("events", { player_id: null, name: "data_delete", props: {} }).catch(() => {});
   return json({ ok: true });
 });

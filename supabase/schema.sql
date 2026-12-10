@@ -8,6 +8,8 @@ create table if not exists players (
   secret      text not null unique,          -- 쿠키 & 소유자 비밀 링크에 쓰는 값
   nickname    text,
   is_member   boolean not null default false,
+  device_key  text,                          -- 접속 환경 해시 (IP+OS, IP 원본은 저장 안 함)
+  device      text,                          -- 예: iOS 18 · 인스타 앱
   created_at  timestamptz not null default now()
 );
 
@@ -52,6 +54,10 @@ create table if not exists quizzes (
   is_member     boolean not null default false,
   playable      boolean not null default true, -- 일반 게임 출제 여부 (동의 + 운영자 판단)
   clues         jsonb not null,                -- 1위를 가린 단서 (화면에 그대로 보여줌)
+  content_key   text,                          -- 같은 결산인지 알아보는 값 (lib/dedupe.js)
+  answer_key    text,                          -- 플랫폼 + 1위 아티스트
+  device_key    text,
+  duplicate_of  uuid references quizzes(id) on delete set null, -- 먼저 올라온 같은 결산
   created_at    timestamptz not null default now()
 );
 
@@ -89,10 +95,25 @@ create table if not exists first_games (
   created_at    timestamptz not null default now()
 );
 
+-- 행동 기록 (방문·유입·업로드·공유). 성과 정리용
+create table if not exists events (
+  id          uuid primary key,
+  player_id   uuid references players(id) on delete cascade,
+  visitor     text,
+  name        text not null,
+  path        text,
+  props       jsonb not null default '{}',
+  device_key  text,
+  created_at  timestamptz not null default now()
+);
+
 create index if not exists answers_quiz_idx on answers(quiz_id);
 create index if not exists answers_player_idx on answers(player_id);
 create index if not exists items_submission_idx on submission_items(submission_id);
 create index if not exists options_quiz_idx on quiz_options(quiz_id);
+create index if not exists quizzes_content_idx on quizzes(content_key);
+create index if not exists quizzes_device_idx on quizzes(device_key);
+create index if not exists events_name_idx on events(name, created_at);
 
 alter table players          enable row level security;
 alter table artists          enable row level security;
@@ -102,3 +123,4 @@ alter table quizzes          enable row level security;
 alter table quiz_options     enable row level security;
 alter table answers          enable row level security;
 alter table first_games      enable row level security;
+alter table events           enable row level security;
