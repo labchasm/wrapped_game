@@ -27,11 +27,16 @@ function source(props = {}) {
   return s;
 }
 
+// 단서(jsonb) 전체는 무거워서 사진 여부·글자형 전환 여부만 꺼냄 (로컬 JSON 모드는 clues 째로 옴)
+const QUIZ_COLUMNS = "id,player_id,nickname,platform,is_member,playable,duplicate_of,submission_id,created_at,image_url:clues->image->>url,image_off:clues->>image_off";
+const REPORT_REASON = { answer_visible: "정답 보임", misread: "잘못 읽음", other: "기타" };
+const IMAGE_STATE = { reports: "글자형 (신고로 자동)", owner: "글자형 (주인이 바꿈)" };
+
 export async function computeStats({ days = 14 } = {}) {
   const [rawEvents, players, quizzes, answers, games, submissions] = await Promise.all([
     select("events", {}, "visitor,player_id,name,path,props,created_at"),
     select("players", {}, "id,is_member"),
-    select("quizzes", {}, "id,player_id,nickname,platform,is_member,playable,duplicate_of,submission_id,created_at"),
+    select("quizzes", {}, QUIZ_COLUMNS),
     select("answers", {}, "player_id,quiz_id,is_correct,ms,route,created_at"),
     select("first_games", {}, "player_id,done,correct,total"),
     select("submissions", {}, "id,consent_content,raw,is_member"),
@@ -183,6 +188,36 @@ export async function computeStats({ days = 14 } = {}) {
     .sort((a, b) => b.visitors - a.visitors || b.answers - a.answers)
     .slice(0, 10);
 
+  // ---------- 문제 신고 ("문제가 이상해요") ----------
+  // 같은 사람(플레이어 → 방문자 → 접속 환경)이 여러 번 신고해도 1명으로 셈 (게임 lib/reports.js 와 같게)
+  const quizById = new Map(quizzes.map((q) => [q.id, q]));
+  const reportsByQuiz = new Map();
+  for (const e of byName("quiz_report")) {
+    const id = e.props?.quiz_id;
+    if (!id || !quizById.has(id)) continue;
+    const r = reportsByQuiz.get(id) || { who: new Set(), reasons: new Map() };
+    const who = e.player_id ? `p:${e.player_id}` : e.visitor ? `v:${e.visitor}` : `e:${e.created_at}`;
+    if (r.who.has(who)) continue;
+    r.who.add(who);
+    bump(r.reasons, REPORT_REASON[e.props?.reason] || "기타");
+    reportsByQuiz.set(id, r);
+  }
+  const reported = [...reportsByQuiz.entries()]
+    .map(([id, r]) => {
+      const q = quizById.get(id);
+      const photo = !!(q.image_url ?? q.clues?.image?.url);
+      const off = q.image_off ?? q.clues?.image_off;
+      return {
+        id,
+        nickname: q.nickname || "(닉네임 없음)",
+        platform: q.platform,
+        count: r.who.size,
+        reasons: [...r.reasons.entries()].map(([k, n]) => `${k} ${n}`).join(" · "),
+        state: !photo ? "글자 문제" : IMAGE_STATE[off] || "사진",
+      };
+    })
+    .sort((a, b) => b.count - a.count);
+
   // ---------- 게임 ----------
   const ms = answers.map((a) => a.ms).filter((x) => x > 0).sort((a, b) => a - b);
   const route = (r) => answers.filter((a) => a.route === r);
@@ -227,6 +262,7 @@ export async function computeStats({ days = 14 } = {}) {
     uploads,
     share,
     topQuizzes,
+    reported,
     game,
     returning,
     devices: top(dev, 8),

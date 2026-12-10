@@ -241,6 +241,10 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 /* 사진 문제: 사진을 조금 낮게 해서 아래 보기가 첫 화면에 걸쳐 보이게 */
 .quiz-img.fit { width: auto; max-width: 100%; max-height: min(52vh, 460px); margin: 0 auto; cursor: zoom-in; }
 .img-hint { margin-top: -6px; text-align: center; font-size: 13px; color: var(--muted); }
+/* "문제가 이상해요" 신고 (게임·친구 퀴즈·맛보기 맨 아래) */
+.report-link { display: block; margin: 4px auto 0; font-size: 13px; }
+.report-box { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); padding: 14px; }
+.report-note { text-align: center; font-size: 13px; color: var(--muted); }
 .zoom { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.94); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
 .zoom img { max-width: 100%; max-height: 100%; border: 2px solid var(--text); }
 

@@ -6,6 +6,9 @@ import "./stats.css";
 const KEY = "wg_stats_key";
 const fmt = (n) => (n == null ? "" : Number(n).toLocaleString("ko-KR"));
 
+// 신고된 문제 링크가 열리는 게임 사이트 주소
+const GAME_URL = "https://wrapped-game-nu.vercel.app";
+
 function Top() {
   return (
     <div className="top">
@@ -160,6 +163,19 @@ function Body({ d }) {
 
       <Section title="링크가 많이 열린 퀴즈" hint="상위 10개">
         <Table head={["닉네임", "링크 방문", "답", "정답률"]} rows={d.topQuizzes.map((r) => [`${r.nickname} · ${r.platform}`, fmt(r.visitors), fmt(r.answers), r.correct != null ? `${r.correct}%` : "-"])} empty="아직 기록이 없어요" />
+      </Section>
+
+      <Section title="신고된 문제" hint="게임에서 '문제가 이상해요'를 누른 수 (같은 사람은 1명). 사진 문제는 3명이 신고하면 자동으로 글자형이 돼요. 링크를 열면 지금 보이는 모습을 확인할 수 있어요">
+        <Table
+          head={["퀴즈", "신고", "이유", "지금 상태"]}
+          rows={d.reported.map((r) => [
+            <a key="a" href={`${GAME_URL}/q/${r.id}`} target="_blank" rel="noreferrer">{r.nickname} · {r.platform}</a>,
+            `${fmt(r.count)}명`,
+            r.reasons,
+            r.state,
+          ])}
+          empty="아직 신고가 없어요"
+        />
       </Section>
 
       <Section title="게임">

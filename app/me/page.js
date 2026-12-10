@@ -14,6 +14,7 @@ export default function Me() {
   const [me, setMe] = useState(undefined);
   const [note, setNote] = useState("");
   const [ownerNote, setOwnerNote] = useState("");
+  const [switching, setSwitching] = useState(false);
   useEffect(() => {
     api("/api/me").then((r) => setMe(r.data.player || null));
   }, []);
@@ -44,6 +45,14 @@ export default function Me() {
     const r = await postStory(q, quizUrl);
     track("story_make", { result: String(r.result || ""), from: "me" });
     setNote(storyNote(r));
+  };
+  // 사진 문제 ↔ 글자형 바꾸기 (사진은 지우지 않고 숨기기만)
+  const setPhoto = async (photo) => {
+    setSwitching(true);
+    const r = await api("/api/me", { method: "PATCH", body: { photo } });
+    setSwitching(false);
+    if (r.ok) setMe(r.data.player);
+    setNote("");
   };
   const del = async () => {
     if (!confirm("내 결산, 내 퀴즈, 받은 응답, 게임 기록이 모두 삭제돼요. 되돌릴 수 없어요. 삭제할까요?")) return;
@@ -95,6 +104,22 @@ export default function Me() {
             </p>
           )}
         </div>
+
+        {q.hasImage && (
+          <div className="card stack">
+            <div className="section-title"><span className="n">PHOTO.</span><b>{q.imageOff ? "지금은 글자 단서로 나가요" : "지금은 결산 사진으로 나가요"}</b></div>
+            {q.imageOff === "reports" && <p className="small" style={{ fontWeight: 700 }}>사진에서 1위가 보인다는 신고가 있어서 글자 단서로 바꿔 뒀어요.</p>}
+            <p className="muted small">
+              {q.imageOff
+                ? "결산 사진은 숨겨 뒀어요. 다시 사진으로 바꿀 수 있어요."
+                : "사진에서 1위가 제대로 안 가려졌거나 잘못 읽혔다면, 사진 대신 2위 이하 아티스트·곡 같은 글자 단서로 낼 수 있어요."}
+            </p>
+            <button className="btn ghost small" disabled={switching} onClick={() => setPhoto(!!q.imageOff)}>
+              {switching ? "바꾸는 중…" : q.imageOff ? "다시 사진으로 내기" : "사진 대신 글자로 내기"}
+            </button>
+            <p className="muted small">바뀐 모습은 아래 ‘다른 사람에게 보이는 내 퀴즈 미리보기’에서 볼 수 있어요. 스토리 이미지는 새로 만들어야 바뀌어요.</p>
+          </div>
+        )}
 
         {/* 다른 브라우저에서 이어보기용 비밀 링크. 퀴즈 링크와 헷갈리지 않게 접어 둠 */}
         <details className="card">

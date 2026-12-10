@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Top from "../_components/Top";
+import ReportButton from "../_components/ReportButton";
 import QuizCard from "../_components/QuizCard";
 import Options from "../_components/Options";
 import Hero from "../_components/Hero";
@@ -111,6 +112,7 @@ export default function Play() {
             </div>
           )
         )}
+        <ReportButton key={q.quiz.id} quizId={q.quiz.id} route="game" />
       </main>
     </>
   );

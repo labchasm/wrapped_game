@@ -1,6 +1,6 @@
-import { json, route, currentPlayer } from "@/lib/http";
+import { json, readJSON, route, currentPlayer } from "@/lib/http";
 import { playerSummary } from "@/lib/game";
-import { insert, remove, select } from "@/lib/store";
+import { insert, remove, select, update } from "@/lib/store";
 import { removeQuizImage } from "@/lib/images";
 import { cookies } from "next/headers";
 import { COOKIE } from "@/lib/game";
@@ -8,6 +8,22 @@ import { COOKIE } from "@/lib/game";
 export const GET = route(async () => {
   const player = await currentPlayer();
   if (!player) return json({ player: null });
+  return json({ player: await playerSummary(player) });
+});
+
+// 내 퀴즈를 사진 문제 ↔ 글자형으로 바꾸기. body: { photo: true | false }
+// 사진은 지우지 않고 숨기기만 함 (언제든 되돌릴 수 있게). 신고로 자동 전환된 걸 사진으로 되돌리면 그 뒤로 자동 전환 안 함
+export const PATCH = route(async (req) => {
+  const player = await currentPlayer();
+  const body = await readJSON(req);
+  if (!player || typeof body?.photo !== "boolean") return json({ error: "요청이 올바르지 않아요." }, 400);
+  const mine = await select("quizzes", { player_id: player.id }, "id,clues");
+  for (const q of mine) {
+    if (!q.clues?.image) continue;
+    const { image_off, ...rest } = q.clues;
+    const clues = body.photo ? { ...rest, ...(image_off === "reports" ? { image_kept: true } : {}) } : { ...rest, image_off: "owner" };
+    await update("quizzes", { id: q.id }, { clues });
+  }
   return json({ player: await playerSummary(player) });
 });
 
