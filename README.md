@@ -80,6 +80,7 @@ vercel deploy --prod --scope lab-chasm
 |---|---|
 | `OPENAI_API_KEY` | OpenAI API 키 (이미지 인식, 오답 보기 생성) |
 | `OPENAI_MODEL` | 선택. 쓸 모델 이름 (비우면 `gpt-6.1-sol`) |
+| `OPENAI_SERVICE_TIER` | 선택. `fast` 면 OpenAI Fast mode (더 빠르고 요금 2배) |
 | `SUPABASE_URL` | Supabase 프로젝트 URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | service role 키. **서버 전용, 절대 공개 금지** |
 | `RANK_MIN_PLAYERS` | 상위 N% 를 보여주기 시작하는 인원. 운영 30 |
