@@ -18,14 +18,21 @@ const bump = (map, k, by = 1) => map.set(k, (map.get(k) || 0) + by);
 // 인스타 링크에 붙이는 utm_medium 값 → 대시보드 이름 (링크 만드는 법은 stats-site/README.md)
 const IG_MEDIUM = { story: "스토리", post: "게시물", bio: "프로필 링크", reel: "릴스", dm: "DM", ad: "광고" };
 
+// 게임의 공유 버튼이 붙이는 표시 (utm_medium=share, utm_source=아래 값)
+const SHARE_SRC = { kakao: "카카오톡", threads: "스레드", x: "X(트위터)", story: "인스타 스토리", copy: "링크 복사" };
+// 주소·이전 사이트 정보가 없을 때, 어느 앱 안에서 열었는지로 추정
+const APP_SRC = [[/카카오톡 앱/, "카카오톡 (앱 안에서 열림)"], [/스레드 앱/, "스레드 (앱 안에서 열림)"], [/페이스북 앱/, "페이스북 (앱 안에서 열림)"]];
+
 function source(props = {}) {
   const s = props.utm_source || props.ref || "";
+  if ((props.utm_medium || "").toLowerCase() === "share") return `친구 공유 · ${SHARE_SRC[props.utm_source] || props.utm_source || "?"}`;
   if (/instagram|^ig$/i.test(props.utm_source || "")) {
     const m = (props.utm_medium || "").toLowerCase();
     return `인스타그램 · ${IG_MEDIUM[m] || m || "경로 표시 없음"}`;
   }
   // utm 없이 인스타 앱 안에서 열린 경우 (링크 스티커·프로필 링크 등, 어느 쪽인지는 모름)
   if (/instagram/i.test(s) || (!s && /인스타 앱/.test(props.device || ""))) return "인스타그램 · 어디서 왔는지 모름";
+  if (!s) for (const [re, name] of APP_SRC) if (re.test(props.device || "")) return name;
   if (!s) return "직접·앱 안 (알 수 없음)";
   if (/kakao/i.test(s)) return "카카오톡";
   if (/t\.co$|twitter|x\.com/i.test(s)) return "X(트위터)";
@@ -199,8 +206,14 @@ export async function computeStats({ days = 14 } = {}) {
     if (a.is_correct) r.ok++;
     shareByQuiz.set(a.quiz_id, r);
   }
+  // 퀴즈 링크로 처음 와서 자기 퀴즈까지 만든 사람 수 (퀴즈별)
+  const madeByQuiz = new Map();
+  for (const e of first.values()) {
+    const m = (e.path || "").match(/^\/q\/([^/?#]+)/);
+    if (m && visitorMade(e.visitor)) bump(madeByQuiz, m[1]);
+  }
   const topQuizzes = userQuizzes
-    .map((q) => ({ nickname: q.nickname || "(닉네임 없음)", platform: q.platform, visitors: linkVisitors.get(q.id)?.size || 0, answers: shareByQuiz.get(q.id)?.n || 0, correct: pct(shareByQuiz.get(q.id)?.ok || 0, shareByQuiz.get(q.id)?.n || 0) }))
+    .map((q) => ({ nickname: q.nickname || "(닉네임 없음)", platform: q.platform, visitors: linkVisitors.get(q.id)?.size || 0, made: madeByQuiz.get(q.id) || 0, answers: shareByQuiz.get(q.id)?.n || 0, correct: pct(shareByQuiz.get(q.id)?.ok || 0, shareByQuiz.get(q.id)?.n || 0) }))
     .filter((r) => r.visitors || r.answers)
     .sort((a, b) => b.visitors - a.visitors || b.answers - a.answers)
     .slice(0, 10);

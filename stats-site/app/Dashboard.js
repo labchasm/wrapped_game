@@ -167,8 +167,8 @@ function Body({ d }) {
         <Bars rows={d.follow?.from ?? []} title="어디서 눌렀나" />
       </Section>
 
-      <Section title="링크가 많이 열린 퀴즈" hint="상위 10개">
-        <Table head={["닉네임", "링크 방문", "답", "정답률"]} rows={d.topQuizzes.map((r) => [`${r.nickname} · ${r.platform}`, fmt(r.visitors), fmt(r.answers), r.correct != null ? `${r.correct}%` : "-"])} empty="아직 기록이 없어요" />
+      <Section title="링크가 많이 열린 퀴즈" hint="상위 10개. 퀴즈 만듦 = 이 링크로 처음 와서 자기 퀴즈까지 만든 사람">
+        <Table head={["닉네임", "링크 방문", "답", "정답률", "퀴즈 만듦"]} rows={d.topQuizzes.map((r) => [`${r.nickname} · ${r.platform}`, fmt(r.visitors), fmt(r.answers), r.correct != null ? `${r.correct}%` : "-", fmt(r.made ?? 0)])} empty="아직 기록이 없어요" />
       </Section>
 
       <Section title="신고된 문제" hint="게임에서 '문제가 이상해요'를 누른 수 (같은 사람은 1명). 사진 문제는 3명이 신고하면 자동으로 글자형이 돼요. 링크를 열면 지금 보이는 모습을 확인할 수 있어요">
