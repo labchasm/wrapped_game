@@ -4,14 +4,10 @@ import { useEffect, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
-import { track } from "@/lib/track";
-import { postStory, storyNote } from "../_components/story";
 import FollowCard from "../_components/FollowCard";
 
 export default function Result() {
   const [me, setMe] = useState(undefined);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
   useEffect(() => {
     api("/api/me").then((r) => setMe(r.data.player || null));
   }, []);
@@ -29,14 +25,6 @@ export default function Result() {
     );
   }
   const rk = me.ranking;
-  const story = async () => {
-    if (!me.myQuiz) return;
-    setBusy(true);
-    const r = await postStory(me.myQuiz, `${window.location.origin}/q/${me.myQuiz.id}`);
-    setBusy(false);
-    track("story_make", { result: String(r.result || ""), from: "result" });
-    setNote(storyNote(r));
-  };
   return (
     <>
       <Top right="STEP 03 / 03" />
@@ -73,15 +61,9 @@ export default function Result() {
         )}
 
         <div className="spacer" />
-        {/* 퍼지려면 공유가 1순위 */}
-        {me.myQuiz && (
-          <>
-            <button className="btn" onClick={story} disabled={busy}>{busy ? "이미지 만드는 중…" : "내 퀴즈 스토리에 올리기"}</button>
-            {note && <p className="center small" style={{ color: "var(--accent)", fontWeight: 700 }}>{note}</p>}
-          </>
-        )}
+        {/* 퍼지려면 공유가 1순위. 스토리 이미지·카톡 등 공유는 내 퀴즈 화면(/me)에 모아 둠 */}
+        {me.myQuiz && <Link className="btn" href="/me">내 퀴즈 확인 · 공유하기</Link>}
         <Link className={me.myQuiz ? "btn ghost" : "btn"} href="/play">문제 더 풀고 랭킹 올리기</Link>
-        <Link className="link" href="/me">내 퀴즈 응답 보기</Link>
         <FollowCard from="result" />
       </main>
     </>
