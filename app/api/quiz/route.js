@@ -1,7 +1,8 @@
 // 확인한 결산 저장 + 내 퀴즈 생성 (1인 1퀴즈)
 import { json, readJSON, route, currentOrNewPlayer } from "@/lib/http";
-import { buildClues, createSubmissionAndQuiz, sanitizeWrapped, validateWrapped } from "@/lib/quiz";
-import { findCard, renderMasked } from "@/lib/maskImage";
+import { createSubmissionAndQuiz, sanitizeWrapped, validateWrapped } from "@/lib/quiz";
+import { renderMasked } from "@/lib/maskImage";
+import { sameArtist } from "@/lib/artists";
 import { saveQuizImage, verifiedNames, verifyImage } from "@/lib/images";
 import { insert, select, update } from "@/lib/store";
 import { deviceInfo } from "@/lib/device";
@@ -42,16 +43,17 @@ export const POST = route(async (req) => {
   return json({ quizId: quiz.id });
 });
 
-// 원본 사진 문제: 인식에 쓴 그 이미지인지 확인 → 1위를 가린 버전만 저장. 실패하면 글자 문제로 (null)
+// 원본 사진 문제: 인식에 쓴 그 이미지·가릴 위치인지 확인 → 1위를 가린 버전만 저장. 실패하면 글자 문제로 (null)
+// 확인 화면에서 1위 아티스트를 다른 사람으로 고쳤으면 가릴 위치가 맞지 않으니 글자 문제로
 async function maskedImage(img, wrapped) {
   if (!img || typeof img.dataUrl !== "string") return null;
   try {
     const m = img.dataUrl.match(/^data:image\/(jpeg|png|webp);base64,(.+)$/);
     if (!m) return null;
     const buf = Buffer.from(m[2], "base64");
-    if (!verifyImage(buf, img.token)) return null;
-    const card = await findCard(buf, wrapped.platform);
-    const out = card && (await renderMasked(buf, buildClues(wrapped), card));
+    if (!verifyImage(buf, img.plan, img.answer, img.token)) return null;
+    if (!sameArtist(img.answer, wrapped.artists[0]?.name)) return null;
+    const out = await renderMasked(buf, img.plan);
     if (!out) return null;
     return { url: await saveQuizImage(out.buffer), width: out.width, height: out.height };
   } catch (e) {
