@@ -14,7 +14,7 @@ export default function FollowCard({ from }) {
       </div>
       <h2 className="follow-title">씬을 깊게, 음악을 넓게</h2>
       <a className="btn small follow-btn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("follow_click", { from })}>
-        랩캐즘 팔로우하기 <span aria-hidden>↗</span>
+        인스타그램 팔로우하기 <span aria-hidden>↗</span>
       </a>
     </section>
   );

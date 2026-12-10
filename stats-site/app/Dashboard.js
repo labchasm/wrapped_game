@@ -161,7 +161,7 @@ function Body({ d }) {
         <p className="muted small">퀴즈 링크 복사 {fmt(d.share.linkCopy)}번 · 이어보기 링크 복사 {fmt(d.share.ownerLinkCopy)}번</p>
       </Section>
 
-      <Section title="랩캐즘 팔로우 버튼" hint="'랩캐즘 팔로우하기'를 누른 수. 실제로 팔로우했는지는 인스타에서 확인해야 해요">
+      <Section title="랩캐즘 팔로우 버튼" hint="'인스타그램 팔로우하기'를 누른 수. 실제로 팔로우했는지는 인스타에서 확인해야 해요">
         <p className="muted small">누른 사람 {fmt(d.follow?.people ?? 0)}명 · 누른 횟수 {fmt(d.follow?.clicks ?? 0)}번</p>
         <Bars rows={d.follow?.from ?? []} title="어디서 눌렀나" />
       </Section>
