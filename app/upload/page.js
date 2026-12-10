@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { track } from "@/lib/track";
@@ -35,6 +35,11 @@ export default function Upload() {
   const [error, setError] = useState("");
   const [manualOnly, setManualOnly] = useState(false);
   const g = GUIDE[platform];
+
+  // 이미 내 퀴즈가 있는 브라우저면 다시 올릴 필요 없이 첫 화면(내 메뉴)으로
+  useEffect(() => {
+    api("/api/me").then((r) => r.data.player?.myQuiz && router.replace("/"));
+  }, [router]);
 
   const goManual = () => {
     track("manual_input", { platform });

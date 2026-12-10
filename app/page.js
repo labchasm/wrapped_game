@@ -10,7 +10,10 @@ const TICKER = "GUESS MY NO.1. · LAB CHASM 2026 YEAR-END · SPOTIFY · APPLE MU
 export default function Home() {
   const [me, setMe] = useState(undefined);
   useEffect(() => {
-    api("/api/me").then((r) => setMe(r.data.player || null));
+    // 서버가 잠깐 실패해도 처음 온 사람으로 보지 않게 한 번 더 물어봄
+    const load = (retry) =>
+      api("/api/me").then((r) => (r.ok || !retry ? setMe(r.data.player || null) : setTimeout(() => load(false), 800)));
+    load(true);
   }, []);
   const hasQuiz = !!me?.myQuiz;
 
@@ -26,7 +29,10 @@ export default function Home() {
         </Hero>
 
         {/* 시작 버튼은 첫 화면 안에 보이게 히어로 바로 아래 */}
-        {hasQuiz ? (
+        {/* 내 기록을 불러오는 동안엔 버튼을 안 보여줌 (재방문자에게 '올리고 시작하기'가 잠깐 뜨지 않게) */}
+        {me === undefined ? (
+          <div className="btn" aria-busy="true" style={{ opacity: 0.35, pointerEvents: "none" }}>불러오는 중…</div>
+        ) : hasQuiz ? (
           <div className="stack" style={{ gap: 14 }}>
             <Link className="btn" href="/play">{me.firstGame?.done ? "계속 플레이하기" : "게임 이어하기"}</Link>
             {me.firstGame?.done && <Link className="btn ghost" href="/result">내 점수 · 랭킹</Link>}
