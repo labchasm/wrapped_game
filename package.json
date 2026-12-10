@@ -13,9 +13,9 @@
     "dedupe": "node --env-file-if-exists=.env.local scripts/dedupe-quizzes.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
     "@supabase/supabase-js": "^2.120.0",
     "next": "16.5.0",
+    "openai": "^7.72.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.6"
