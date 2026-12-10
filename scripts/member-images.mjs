@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { backend, select, selectOne, update } from "../lib/store.js";
-import { findCard, renderMasked } from "../lib/maskImage.js";
+import { planFor, renderMasked } from "../lib/maskImage.js";
 import { removeQuizImage, saveQuizImage } from "../lib/images.js";
 
 const arg = (k) => {
@@ -40,8 +40,9 @@ for (const m of members) {
     console.log(`- ${m.label}: 원본 파일 없음 (${file})`);
     continue;
   }
-  const card = await findCard(buf, quiz.platform);
-  const out = card && (await renderMasked(buf, quiz.clues, card));
+  // 여기선 AI를 부르지 않아서 플랫폼별 고정 위치로만 가림 (곡 줄은 예전처럼 줄 전체)
+  const plan = await planFor(buf, { ...quiz.clues, platform: quiz.platform });
+  const out = plan && (await renderMasked(buf, plan));
   if (!out) {
     console.log(`- ${m.label}: 이 캡처는 사진 문제 모양이 아니에요 → 글자 문제 유지`);
     continue;

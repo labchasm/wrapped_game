@@ -35,7 +35,8 @@ LAB CHASM 2026 연말 결산 퀴즈 "GUESS MY NO.1." — 결산 캡처를 올리
 - **API는 `lib/http.js` 의 `route()` 로 감싸기** — 오류 처리와 `UserFacingError`(사용자에게 보여줄 한국어 메시지) 처리가 들어 있음
 - **Claude API는 `lib/claude.js` 에서만.** 모델 `claude-opus-5-5`, 구조화 출력(`output_config.format` json_schema). 이미지 인식 결과는 `cleanExtract()` 로 정리
 - **아티스트 이름 비교는 `lib/artists.js` 의 `sameArtist`·`creditsInclude`** 사용 (대소문자·괄호·피처링 처리). 직접 문자열 비교하지 않기
-- **1위를 가리는 규칙은 `lib/clues.js` 의 `buildClues()`** — 1위 아티스트 곡·앨범은 `masked`, 추정 아티스트(`artist_guessed`)는 단서에 표시 안 함. 사진 문제도 같은 `masked` 기준으로 줄을 가림
+- **1위를 가리는 규칙은 `lib/clues.js` 의 `buildClues()`** — 1위 아티스트 곡·앨범은 제목은 보이고 아티스트만 가림(`artist_masked`), 제목에 1위 이름이 있으면 줄 전체(`masked`). 추정 아티스트(`artist_guessed`)는 단서에 표시 안 함
+- **사진 문제 가릴 위치는 `/api/extract` 에서 한 번 정해 서명** — 플랫폼 고정 위치(`lib/masks.js`) + AI가 준 1위 이름·사진 픽셀 좌표(`readWrappedImage` 의 `boxes`). 확인 화면 미리보기와 저장 이미지가 같은 `plan` 을 씀. 1위를 고치면 사진 문제는 꺼짐
 - **브라우저·서버 공용 파일**(`lib/names.js`, `lib/clues.js`, `lib/masks.js`)에는 서버 전용 코드(store, fs, sharp)를 import 하지 않기
 - **페이지는 클라이언트 컴포넌트 + API 호출** (`lib/client.js` 의 `api()`). `useEffect` 안에서 바로 `setState` 하면 ESLint(`react-hooks/set-state-in-effect`)가 막음 → `await` 뒤나 `setTimeout` 으로
 - 사용자 식별은 httpOnly 쿠키 `wg_player` (값 = `players.secret`)

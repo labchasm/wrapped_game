@@ -1,19 +1,19 @@
 "use client";
-// 확인 화면: 원본 결산에 1위를 가린 모습 미리보기 (서버 lib/maskImage.js 와 같은 위치·모양)
+// 확인 화면: 원본 결산에 1위를 가린 모습 미리보기
+// 서버가 정한 가릴 위치(plan)를 그대로 그림 → 저장되는 이미지(lib/maskImage.js renderMasked)와 같은 모양
 import { useEffect, useRef } from "react";
-import { MASK_STYLE, maskPlan } from "@/lib/masks";
+import { MASK_STYLE } from "@/lib/masks";
 
 const OUT = 720;
 
-export default function MaskedPreview({ dataUrl, clues, card }) {
+export default function MaskedPreview({ dataUrl, plan }) {
   const ref = useRef(null);
-  const key = JSON.stringify([clues, card]);
+  const key = JSON.stringify(plan);
   useEffect(() => {
     let alive = true;
     const img = new Image();
     img.onload = () => {
       const cv = ref.current;
-      const plan = maskPlan(clues, card);
       if (!alive || !cv || !plan) return;
       const { x, y, w, h } = plan.crop;
       const sx = x * img.naturalWidth, sy = y * img.naturalHeight, sw = w * img.naturalWidth, sh = h * img.naturalHeight;
@@ -36,7 +36,7 @@ export default function MaskedPreview({ dataUrl, clues, card }) {
     return () => {
       alive = false;
     };
-    // key 로 clues·card 변경 감지
+    // key 로 plan 변경 감지
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataUrl, key]);
   return <canvas ref={ref} className="quiz-img" aria-label="1위를 가린 내 결산 미리보기" />;

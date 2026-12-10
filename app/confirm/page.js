@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
-import { buildClues } from "@/lib/clues";
+import { sameArtist } from "@/lib/names";
 import { getImageDraft } from "@/lib/imageDraft";
 import MaskedPreview from "../_components/MaskedPreview";
 
@@ -69,10 +69,9 @@ export default function Confirm() {
       minutes: w.minutes === "" ? null : Number(String(w.minutes).replace(/[^0-9]/g, "")),
       genre: w.genre || null,
   });
-  // 사진 문제는 인식한 플랫폼 그대로일 때만
-  const photo = image && image.platform === w.platform ? image : null;
-  const previewWrapped = toWrapped();
-  const previewClues = photo && previewWrapped.artists.length >= 1 ? buildClues(previewWrapped) : null;
+  // 사진 문제는 인식한 플랫폼·1위 아티스트 그대로일 때만 (1위를 고치면 가릴 위치가 달라짐)
+  const top = w.artists[0]?.name?.trim();
+  const photo = image?.plan && image.platform === w.platform && top && sameArtist(image.answer, top) ? image : null;
 
   async function submit() {
     setError("");
@@ -84,7 +83,7 @@ export default function Confirm() {
       body: {
         wrapped, nickname, consentRequired: agree.required, consentGame: agree.game, consentContent: agree.content, follower,
         extracted: w.extracted,
-        image: photo && usePhoto ? { dataUrl: photo.dataUrl, token: photo.token } : null,
+        image: photo && usePhoto ? { dataUrl: photo.dataUrl, token: photo.token, plan: photo.plan, answer: photo.answer } : null,
       },
     });
     setBusy(false);
@@ -179,17 +178,17 @@ export default function Confirm() {
           </div>
         )}
 
-        {previewClues && (
+        {photo && (
           <div className="card paper stack" style={{ paddingBottom: 20 }}>
             <div className="section-title"><span className="n">PHOTO.</span><b>다른 사람에게 보이는 내 문제</b></div>
-            {usePhoto && <MaskedPreview dataUrl={photo.dataUrl} clues={previewClues} card={photo.card} />}
+            {usePhoto && <MaskedPreview dataUrl={photo.dataUrl} plan={photo.plan} />}
             <div className="tabs two">
               <button className={usePhoto ? "on" : ""} onClick={() => setUsePhoto(true)}>사진으로 내기</button>
               <button className={!usePhoto ? "on" : ""} onClick={() => setUsePhoto(false)}>글자로 내기</button>
             </div>
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>
               {usePhoto
-                ? "초록·검정 칸으로 1위를 가려요. 1위 아티스트가 보이는 곳이 있으면 '글자로 내기'를 골라주세요."
+                ? "초록 칸은 1위 아티스트 이름, 검정 칸은 사진이에요. 곡·앨범 제목은 그대로 보여요. 1위가 드러나는 곳이 있으면 '글자로 내기'를 골라주세요."
                 : "결산 사진 대신 아티스트·곡 이름으로 문제를 내요."}
             </p>
           </div>

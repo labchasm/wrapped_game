@@ -43,7 +43,7 @@ function TextClues({ c, reveal }) {
         </div>
       </div>
 
-      {c.songs.length > 0 && <ItemList n="B" title="최애 곡" items={c.songs} />}
+      {c.songs.length > 0 && <ItemList n="B" title="최애 곡" items={c.songs} reveal={reveal} />}
 
       {(c.minutes != null || c.genre) && (
         <div className="stats">
@@ -68,7 +68,7 @@ function Title({ n, t }) {
   );
 }
 
-function ItemList({ n, title, items }) {
+function ItemList({ n, title, items, reveal }) {
   return (
     <div className="card paper">
       <Title n={n} t={title} />
@@ -77,11 +77,11 @@ function ItemList({ n, title, items }) {
           <div className="clue" key={s.rank}>
             <span className="n">{s.rank}</span>
             {s.masked ? (
-              <span className="name masked">? ? ? <span className="sub" style={{ letterSpacing: 0 }}>· 1위 아티스트라 가렸어요</span></span>
+              <span className="name masked">? ? ? <span className="sub" style={{ letterSpacing: 0 }}>· 제목에 1위 아티스트가 있어 가렸어요</span></span>
             ) : (
               <span className="name">
                 {s.title}
-                {s.artist && <span className="sub"> · {s.artist}</span>}
+                {s.artist_masked ? <span className="sub"> · {reveal || "? ? ?"}</span> : s.artist && <span className="sub"> · {s.artist}</span>}
               </span>
             )}
           </div>
