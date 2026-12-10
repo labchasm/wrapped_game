@@ -15,10 +15,18 @@ const top = (map, n = 10) => [...map.entries()].sort((a, b) => b[1] - a[1]).slic
 const bump = (map, k, by = 1) => map.set(k, (map.get(k) || 0) + by);
 
 // 유입 표시: utm_source > 들어온 사이트 > 직접
+// 인스타 링크에 붙이는 utm_medium 값 → 대시보드 이름 (링크 만드는 법은 stats-site/README.md)
+const IG_MEDIUM = { story: "스토리", post: "게시물", bio: "프로필 링크", reel: "릴스", dm: "DM", ad: "광고" };
+
 function source(props = {}) {
   const s = props.utm_source || props.ref || "";
+  if (/instagram|^ig$/i.test(props.utm_source || "")) {
+    const m = (props.utm_medium || "").toLowerCase();
+    return `인스타그램 · ${IG_MEDIUM[m] || m || "경로 표시 없음"}`;
+  }
+  // utm 없이 인스타 앱 안에서 열린 경우 (링크 스티커·프로필 링크 등, 어느 쪽인지는 모름)
+  if (/instagram/i.test(s) || (!s && /인스타 앱/.test(props.device || ""))) return "인스타그램 · 어디서 왔는지 모름";
   if (!s) return "직접·앱 안 (알 수 없음)";
-  if (/instagram/i.test(s)) return "인스타그램";
   if (/kakao/i.test(s)) return "카카오톡";
   if (/t\.co$|twitter|x\.com/i.test(s)) return "X(트위터)";
   if (/google/i.test(s)) return "구글";

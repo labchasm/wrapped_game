@@ -132,7 +132,7 @@ function Body({ d }) {
         <Funnel steps={d.linkFunnel} />
       </Section>
 
-      <Section title="유입 경로" hint="첫 방문 기준. 인스타 앱 안에서 연 링크는 '알 수 없음'으로 잡히는 경우가 많아요">
+      <Section title="유입 경로" hint="첫 방문 기준. 랩캐즘 인스타에 올리는 링크 끝에 ?utm_source=instagram&utm_medium=story(스토리)·bio(프로필 링크)·post(게시물)를 붙이면 따로 세어져요">
         <Table head={["어디서", "방문자", "퀴즈 완성"]} rows={d.sources.map((r) => [r.name, fmt(r.count), `${fmt(r.made)} (${pct(r.made, r.count) ?? 0}%)`])} />
         <Bars rows={d.landing} title="첫 페이지" />
       </Section>

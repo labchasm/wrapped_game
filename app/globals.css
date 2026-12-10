@@ -260,9 +260,14 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 .up-pick.done { border-color: var(--accent); color: var(--accent); }
 .up-pick img { width: 22px; height: 32px; object-fit: cover; }
 
-/* ---------- 랩캐즘 팔로우 카드 (app/_components/FollowCard.js) ---------- */
-.follow-card { border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.follow-head { font-family: var(--font-head); font-size: 22px; line-height: 1; letter-spacing: .01em; }
-.follow-head span { color: var(--pink); }
-.follow-text { display: flex; flex-direction: column; gap: 6px; }
-.paper .follow-card { border-color: var(--paper-ink); }
+/* ---------- 랩캐즘 팔로우 카드 (app/_components/FollowCard.js) — 매거진 표지 느낌 ---------- */
+.follow-card { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.follow-mast { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 3px solid var(--paper-ink); }
+.follow-mast .brand { color: var(--paper-ink); }
+.follow-mast .logo-box { background: transparent; width: 22px; height: 22px; }
+.follow-id { font-family: var(--font-head); font-size: 14px; letter-spacing: .02em; }
+.follow-title { font-family: var(--font-ko-head); font-weight: 800; font-size: 34px; line-height: 1.15; letter-spacing: -0.03em; }
+.follow-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.follow-tags li { font-family: var(--font-head); font-size: 12px; letter-spacing: .04em; padding: 3px 7px 2px; border: 1.5px solid var(--paper-ink); }
+.paper .btn.follow-btn { background: var(--black); border-color: var(--black); color: #fff; box-shadow: 4px 4px 0 var(--green); margin-top: 6px; }
+.paper .btn.follow-btn:active { box-shadow: 0 0 0 var(--green); }

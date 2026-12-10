@@ -42,3 +42,16 @@ vercel deploy --prod --scope lab-chasm
 cd stats-site
 STATS_KEY=test-pass LOCAL_DB=../.data/db.json npm run dev   # http://localhost:3100
 ```
+
+## 인스타에서 어디로 들어왔는지 나눠 보기
+
+랩캐즘 인스타에 게임 링크를 올릴 때 주소 끝에 아래처럼 붙이면 대시보드 "유입 경로"에 따로 세어져요.
+
+| 올리는 곳 | 붙일 주소 |
+| --- | --- |
+| 스토리 링크 스티커 | `https://wrapped-game-nu.vercel.app/?utm_source=instagram&utm_medium=story` |
+| 프로필 링크(링크트리) | `https://wrapped-game-nu.vercel.app/?utm_source=instagram&utm_medium=bio` |
+| 게시물 캡션·댓글 | `https://wrapped-game-nu.vercel.app/?utm_source=instagram&utm_medium=post` |
+| DM | `https://wrapped-game-nu.vercel.app/?utm_source=instagram&utm_medium=dm` |
+
+스토리를 여러 개 올리면 `&utm_campaign=story1` 처럼 이름을 더 붙여 구분할 수 있어요. 붙이지 않은 링크로 인스타 앱 안에서 들어오면 "인스타그램 · 어디서 왔는지 모름"으로 잡혀요.
