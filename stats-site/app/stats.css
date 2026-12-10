@@ -28,3 +28,12 @@
 .st-table th { text-align: left; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 4px; }
 .st-table td { border-bottom: 1px solid var(--line); padding: 6px 4px; }
 .st-table th:not(:first-child), .st-table td:not(:first-child) { text-align: right; white-space: nowrap; }
+
+/* 칸 이동 메뉴 (위쪽 고정, 옆으로 밀어서 봄) */
+.st-nav { position: sticky; top: 57px; z-index: 9; margin: 0 -20px; padding: 8px 20px; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.st-nav::-webkit-scrollbar { display: none; }
+.st-nav a { flex: none; padding: 6px 10px; font-size: 13px; color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.st-nav a.on { background: var(--green); border-color: var(--green); color: var(--black); font-weight: 800; }
+.st-sec { scroll-margin-top: 112px; }
+/* .frame 의 overflow-x: hidden 이 위쪽 고정(sticky)을 막아서 대시보드에선 clip 으로 */
+.frame { overflow-x: clip; }
