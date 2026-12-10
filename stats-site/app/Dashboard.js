@@ -158,6 +158,7 @@ function Body({ d }) {
 
       <Section title="공유 행동">
         <Bars rows={d.share.story} title="스토리 이미지 만들기" />
+        {d.share.friends?.length > 0 && <Bars rows={d.share.friends} title="내 퀴즈 화면 공유 아이콘" />}
         <p className="muted small">퀴즈 링크 복사 {fmt(d.share.linkCopy)}번 · 이어보기 링크 복사 {fmt(d.share.ownerLinkCopy)}번</p>
       </Section>
 

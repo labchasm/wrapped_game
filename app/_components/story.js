@@ -235,8 +235,9 @@ export async function postStory(quiz, quizUrl) {
 // 스토리 올린 뒤 보여줄 안내 (링크 스티커를 꼭 붙이게)
 export function storyNote({ result, copied }) {
   if (result === "cancelled") return "";
-  const head = result === "downloaded" ? "이미지를 저장했어요." : "이미지를 보냈어요.";
-  return `${head} 인스타 스토리에 올리고 '링크' 스티커로 퀴즈 링크를 붙여주세요.${copied ? " 링크는 복사해 뒀어요!" : ""}`;
+  const sticker = copied ? "'링크' 스티커를 누르고 붙여넣기 하세요. 퀴즈 링크는 복사해 뒀어요!" : "'링크' 스티커로 퀴즈 링크를 붙여주세요.";
+  if (result === "downloaded") return `이미지를 저장했어요. 인스타 스토리에 올린 뒤 ${sticker}`;
+  return `인스타 스토리에서 ${sticker}`;
 }
 
 export async function shareOrDownload(blob, filename, url) {

@@ -12,6 +12,7 @@ const NAMES = new Set([
   "manual_input", // 사진 없이 직접 입력
   "story_make", // 스토리용 이미지 만들기 (공유창/다운로드)
   "link_copy", // 퀴즈 링크 복사
+  "share_click", // 내 퀴즈 화면(/me) "내 퀴즈 공유하기" 아이콘 (props.to: link/kakao/x/threads, props.result: copied/kakao(카톡 바로 열림)/shared(공유창)/opened/cancelled/failed)
   "owner_link_copy", // 이어보기(내 기록) 링크 복사
   "taste_start", // 공유 퀴즈를 푼 뒤 업로드 없이 맛보기 시작
   "share_answer", // 친구 퀴즈 링크(/q)에서 답함 (방문자와 이어 보려고. 답 자체는 answers 에 있음)

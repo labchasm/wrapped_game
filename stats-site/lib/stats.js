@@ -68,7 +68,7 @@ export async function computeStats({ days = 14 } = {}) {
 
   // ---------- 요약 ----------
   const visitors = uniq(visits);
-  const sharers = new Set(events.filter((e) => (e.name === "story_make" && ["shared", "downloaded"].includes(e.props?.result)) || e.name === "link_copy").map((e) => e.player_id).filter((p) => makers.has(p)));
+  const sharers = new Set(events.filter((e) => (e.name === "story_make" && ["shared", "downloaded"].includes(e.props?.result)) || (e.name === "share_click" && ["kakao", "shared", "copied", "opened"].includes(e.props?.result)) || e.name === "link_copy").map((e) => e.player_id).filter((p) => makers.has(p)));
   const shareAnswers = answers.filter((a) => a.route === "share");
   const doneGames = games.filter((g) => g.done && !member.has(g.player_id));
 
@@ -171,8 +171,11 @@ export async function computeStats({ days = 14 } = {}) {
   // ---------- 공유 행동 ----------
   const story = new Map();
   for (const e of byName("story_make")) bump(story, `${e.props?.from === "result" ? "결과 화면" : "내 퀴즈 화면"} · ${{ shared: "공유창", downloaded: "저장", cancelled: "취소" }[e.props?.result] || e.props?.result || "?"}`);
+  const friends = new Map();
+  for (const e of byName("share_click")) bump(friends, { link: "링크 복사", kakao: "카카오톡", x: "X", threads: "스레드" }[e.props?.to] || e.props?.to || "?");
   const share = {
     story: top(story, 8),
+    friends: top(friends, 5),
     linkCopy: byName("link_copy").length,
     ownerLinkCopy: byName("owner_link_copy").length,
   };
