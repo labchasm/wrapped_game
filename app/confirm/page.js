@@ -122,7 +122,7 @@ export default function Confirm() {
         </div>
 
         <div className="card stack">
-          <h3>최애 아티스트</h3>
+          <h3>*최애 아티스트 <span className="opt">(필수)</span></h3>
           {w.artists.map((a, i) => (
             <div className="row" key={i}>
               <span className="rank" style={i === 0 ? { color: "var(--accent)" } : undefined}>{i + 1}</span>
@@ -136,7 +136,7 @@ export default function Confirm() {
 
         {s.songs > 0 && (
           <div className="card stack">
-            <h3>최애 곡</h3>
+            <h3>최애 곡 <span className="opt">(선택)</span></h3>
             {w.songs.map((x, i) => (
               <div className="row" key={i}>
                 <span className="rank">{i + 1}</span>
@@ -156,7 +156,7 @@ export default function Confirm() {
 
         {s.albums > 0 && (
           <div className="card stack">
-            <h3>최애 앨범</h3>
+            <h3>최애 앨범 <span className="opt">(선택)</span></h3>
             {w.albums.map((x, i) => (
               <div className="row" key={i}>
                 <span className="rank">{i + 1}</span>
@@ -171,13 +171,13 @@ export default function Confirm() {
           <div className="card row" style={{ gap: 12, alignItems: "flex-start" }}>
             {s.minutes && (
               <div className="field" style={{ flex: 1 }}>
-                <label>총 청취 시간(분)</label>
+                <label>총 청취 시간(분) <span className="opt">(선택)</span></label>
                 <input className="input" inputMode="numeric" value={w.minutes} onChange={(e) => setW({ ...w, minutes: e.target.value.replace(/[^0-9]/g, "") })} />
               </div>
             )}
             {s.genre && (
               <div className="field" style={{ flex: 1 }}>
-                <label>최애 장르</label>
+                <label>최애 장르 <span className="opt">(선택)</span></label>
                 <input className="input" value={w.genre} onChange={(e) => setW({ ...w, genre: e.target.value })} />
               </div>
             )}
