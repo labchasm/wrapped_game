@@ -1,4 +1,6 @@
+"use client";
 // 1위를 가린 단서 카드. reveal 에 정답 이름을 주면 ??? 자리에 보여줌
+import { useState } from "react";
 import { fmt } from "@/lib/client";
 
 const PLATFORM_TAG = { Spotify: "green", "Apple Music": "red", Melon: "green" };
@@ -6,6 +8,7 @@ const PLATFORM_TAG = { Spotify: "green", "Apple Music": "red", Melon: "green" };
 export default function QuizCard({ quiz, reveal }) {
   const c = quiz.clues;
   const who = quiz.nickname ? `@${quiz.nickname} 님이` : "이 리스너가";
+  const [zoom, setZoom] = useState(false);
   return (
     <div className="stack" style={{ gap: 14 }}>
       <div className="row">
@@ -15,7 +18,16 @@ export default function QuizCard({ quiz, reveal }) {
 
       {c.image ? (
         // 원본 결산 사진 (1위는 서버에서 이미 가려서 저장됨)
-        <img className="quiz-img" src={c.image.url} width={c.image.width} height={c.image.height} alt="1위를 가린 결산 화면" />
+        // 사진은 조금 낮게 보여줘서 아래 보기가 첫 화면에 걸쳐 보이게. 눌러서 크게 보기
+        <>
+          <img className="quiz-img fit" src={c.image.url} width={c.image.width} height={c.image.height} alt="1위를 가린 결산 화면" onClick={() => setZoom(true)} />
+          <p className="img-hint">사진을 누르면 크게 보여요 · 보기는 아래에 ↓</p>
+          {zoom && (
+            <div className="zoom" onClick={() => setZoom(false)} role="dialog" aria-label="결산 사진 크게 보기">
+              <img src={c.image.url} alt="1위를 가린 결산 화면 크게 보기" />
+            </div>
+          )}
+        </>
       ) : (
         <TextClues c={c} reveal={reveal} />
       )}
@@ -41,6 +53,7 @@ function TextClues({ c, reveal }) {
             </div>
           ))}
         </div>
+        {c.artists.some((a) => a.temperature != null) && <p className="muted small" style={{ marginTop: 8 }}>° = 멜론 최애 온도 (높을수록 더 좋아하는 아티스트)</p>}
       </div>
 
       {c.songs.length > 0 && <ItemList n="B" title="최애 곡" items={c.songs} reveal={reveal} />}

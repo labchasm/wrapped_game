@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
@@ -43,6 +43,8 @@ export default function Confirm() {
   const [error, setError] = useState("");
   const [image, setImage] = useState(null);
   const [usePhoto, setUsePhoto] = useState(true);
+  const [needAgree, setNeedAgree] = useState(false);
+  const agreeRef = useRef(null);
 
   useEffect(() => {
     // sessionStorage 는 브라우저에서만 읽을 수 있어서 마운트 후 불러옴
@@ -75,6 +77,13 @@ export default function Confirm() {
 
   async function submit() {
     setError("");
+    // 필수 동의가 없으면 버튼은 눌리되, 이유를 알려주고 체크할 곳으로 이동
+    if (!agree.required) {
+      setNeedAgree(true);
+      setError("필수 동의에 체크해 주세요.");
+      agreeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const wrapped = toWrapped();
     if (wrapped.artists.length < 3) return setError("1~3위 아티스트는 꼭 입력해 주세요.");
     setBusy(true);
@@ -98,13 +107,13 @@ export default function Confirm() {
   return (
     <>
       <Top right="STEP 02 / 03" />
-      <main className="page">
-        <Hero label="02. CHECK" title={<>Check<br />your<br />data</>} art="docs" />
+      <main className="page compact-form">
+        <Hero className="compact" label="02. CHECK" title={<>Check<br />your data</>} art="docs" />
         <h2>{w.from === "ai" ? "이렇게 읽었어요. 맞나요?" : "내 결산을 입력해 주세요"}</h2>
         <p className="muted small">틀린 곳은 바로 고쳐주세요. 1위 아티스트가 퀴즈의 정답이 돼요.</p>
 
         <div className="card stack">
-          <div className="field">
+          <div className="field inline">
             <label>플랫폼</label>
             <select className="input" value={w.platform} onChange={(e) => setW(fromDraft({ ...w, platform: e.target.value, from: w.from }))}>
               {Object.keys(SHAPE).map((p) => <option key={p}>{p}</option>)}
@@ -123,7 +132,6 @@ export default function Confirm() {
               )}
             </div>
           ))}
-          <p className="muted small">1위 = 정답. 다른 사람에게는 가려져서 보여요.</p>
         </div>
 
         {s.songs > 0 && (
@@ -136,15 +144,13 @@ export default function Confirm() {
                 <input className="input" value={x.artist ?? ""} placeholder={x.artist_checked === "none" ? "모름" : "아티스트"} onChange={(e) => set("songs", i, "artist", e.target.value)} />
               </div>
             ))}
-            {w.platform === "Spotify" && w.songs.some((x) => x.artist_checked) && (
+            {/* 애플 뮤직에서 확인한 곡은 따로 표시하지 않고, 못 찾았거나 추정인 곡만 알려줌 */}
+            {w.platform === "Spotify" && w.songs.some((x) => x.title && x.artist_checked && x.artist_checked !== "apple") && (
               <p className="muted small">
-                {w.songs.map((x, i) => x.title && x.artist_checked ? `${i + 1}. ${CHECK_LABEL[x.artist_checked]}` : null).filter(Boolean).join(" · ")}
+                {w.songs.map((x, i) => x.title && x.artist_checked && x.artist_checked !== "apple" ? `${i + 1}. ${CHECK_LABEL[x.artist_checked]}` : null).filter(Boolean).join(" · ")}
               </p>
             )}
-            <p className="muted small">
-              1위 아티스트의 곡은 정답이 보이지 않게 가려져요.
-              {w.platform === "Spotify" && " 스포티파이 요약에는 곡의 아티스트가 없어서 애플 뮤직에서 찾아봤어요. 틀렸거나 비어 있으면 알려주세요."}
-            </p>
+            {w.platform === "Spotify" && <p className="muted small">곡 아티스트는 애플 뮤직에서 찾아 채웠어요. 틀리면 고쳐주세요.</p>}
           </div>
         )}
 
@@ -162,15 +168,15 @@ export default function Confirm() {
         )}
 
         {(s.minutes || s.genre) && (
-          <div className="card stack">
+          <div className="card row" style={{ gap: 12, alignItems: "flex-start" }}>
             {s.minutes && (
-              <div className="field">
+              <div className="field" style={{ flex: 1 }}>
                 <label>총 청취 시간(분)</label>
                 <input className="input" inputMode="numeric" value={w.minutes} onChange={(e) => setW({ ...w, minutes: e.target.value.replace(/[^0-9]/g, "") })} />
               </div>
             )}
             {s.genre && (
-              <div className="field">
+              <div className="field" style={{ flex: 1 }}>
                 <label>최애 장르</label>
                 <input className="input" value={w.genre} onChange={(e) => setW({ ...w, genre: e.target.value })} />
               </div>
@@ -181,14 +187,14 @@ export default function Confirm() {
         {photo && (
           <div className="card paper stack" style={{ paddingBottom: 20 }}>
             <div className="section-title"><span className="n">PHOTO.</span><b>다른 사람에게 보이는 내 문제</b></div>
-            {usePhoto && <MaskedPreview dataUrl={photo.dataUrl} plan={photo.plan} />}
+            {usePhoto && <div className="preview-img"><MaskedPreview dataUrl={photo.dataUrl} plan={photo.plan} /></div>}
             <div className="tabs two">
               <button className={usePhoto ? "on" : ""} onClick={() => setUsePhoto(true)}>사진으로 내기</button>
               <button className={!usePhoto ? "on" : ""} onClick={() => setUsePhoto(false)}>글자로 내기</button>
             </div>
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>
               {usePhoto
-                ? "초록 칸은 1위 아티스트 이름, 검정 칸은 사진이에요. 곡·앨범 제목은 그대로 보여요. 1위가 드러나는 곳이 있으면 '글자로 내기'를 골라주세요."
+                ? "초록 칸 = 1위 이름, 검정 칸 = 사진. 1위가 보이는 곳이 있으면 '글자로 내기'를 골라주세요."
                 : "결산 사진 대신 아티스트·곡 이름으로 문제를 내요."}
             </p>
           </div>
@@ -198,32 +204,32 @@ export default function Confirm() {
           <div className="field">
             <label>닉네임 또는 인스타 ID (선택)</label>
             <input className="input" value={nickname} maxLength={30} placeholder="예: labchasm" onChange={(e) => setNickname(e.target.value)} />
-            <p className="muted small">공유 퀴즈에 “@닉네임 님의 1위는?”으로 보여요. 비우면 익명이에요.</p>
+            <p className="muted small">퀴즈에 “@닉네임 님의 1위는?”으로 보여요. 비우면 익명.</p>
           </div>
           <label className="check">
             <input type="checkbox" checked={follower} onChange={(e) => setFollower(e.target.checked)} />
-            <span>랩캐즘 팔로워입니다!</span>
+            <span>랩캐즘 팔로워입니다! <span className="muted small">랩캐즘 팔로워 연말 결산 콘텐츠를 만들 예정이에요.</span></span>
           </label>
         </div>
 
         <div className="card stack">
-          <label className="check">
-            <input type="checkbox" checked={agree.required} onChange={(e) => setAgree({ ...agree, required: e.target.checked })} />
+          <label className={`check${needAgree && !agree.required ? " need" : ""}`} ref={agreeRef}>
+            <input type="checkbox" checked={agree.required} onChange={(e) => { setAgree({ ...agree, required: e.target.checked }); if (e.target.checked) setError(""); }} />
             <span><b>(필수)</b> 입력한 청취 정보를 저장하고 내 퀴즈를 만드는 데 동의해요.</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={agree.game} onChange={(e) => setAgree({ ...agree, game: e.target.checked })} />
-            <span>(선택) 내 결산(1위를 가린 사진 포함)이 다른 참여자의 게임 문제로 출제되는 데 동의해요.</span>
+            <span>(선택) 내 결산(1위를 가린 사진 포함)을 다른 참여자의 게임 문제로 내는 데 동의해요.</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={agree.content} onChange={(e) => setAgree({ ...agree, content: e.target.checked })} />
-            <span>(선택) 랩캐즘 연말 콘텐츠의 익명 통계로 활용되는 데 동의해요.</span>
+            <span>(선택) 랩캐즘 연말 콘텐츠의 익명 통계로 쓰는 데 동의해요.</span>
           </label>
-          <p className="muted small">계정 정보는 받지 않아요. 원본 사진은 저장하지 않고 1위를 가린 사진만 저장하며, 내 퀴즈 화면에서 언제든 삭제할 수 있어요.</p>
+          <p className="muted small">계정 정보는 받지 않아요. 원본 사진은 저장하지 않고 1위를 가린 사진만 저장해요. 내 퀴즈 화면에서 언제든 삭제할 수 있어요.</p>
         </div>
 
         {error && <p className="error">{error}</p>}
-        <button className="btn" disabled={!agree.required || busy} onClick={submit}>
+        <button className="btn" disabled={busy} onClick={submit}>
           {busy ? "퀴즈 만드는 중…" : "내 퀴즈 만들고 게임 시작"}
         </button>
       </main>

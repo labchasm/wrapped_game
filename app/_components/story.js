@@ -1,6 +1,6 @@
 // 인스타 스토리용 공유 이미지 (1080x1920). 정답은 절대 그리지 않음.
-// 디자인: 검정 배경 + 흰 가이드북 블록(로고·에셋·질문) + 단서 + 보기 + 초록 버튼.
-// 아래쪽(약 1720~1880)은 인스타 링크 스티커 붙일 자리로 비워 둠.
+// 디자인: 검정 배경 + 흰 가이드북 블록(로고·에셋·질문) + 단서(글자 목록 또는 1위를 가린 사진) + 보기. 버튼은 그리지 않음(그림은 눌리지 않으니까).
+// 아래쪽(약 1600~1880)은 인스타 링크 스티커 붙일 자리로 비워 둠.
 const W = 1080, H = 1920, X = 100, CW = W - X * 2;
 const C = { black: "#101010", green: "#18D85F", blue: "#1393FD", red: "#FB2E46", pink: "#EA69FF", white: "#ffffff", muted: "#9a9a9a", line: "#333333", paperMuted: "#6b6b6b" };
 const PLATFORM = { Spotify: C.green, "Apple Music": C.red, Melon: C.green };
@@ -10,9 +10,10 @@ const F = {
   body: (w, s) => `${w} ${s}px "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif`,
 };
 
-function loadImg(src) {
+function loadImg(src, cors = false) {
   return new Promise((res) => {
     const img = new Image();
+    if (cors) img.crossOrigin = "anonymous"; // 캔버스에 그린 뒤 저장하려면 필요 (Supabase Storage 는 CORS 허용)
     img.onload = () => res(img);
     img.onerror = () => res(null);
     img.src = src;
@@ -44,7 +45,12 @@ export async function makeStoryImage(quiz) {
     document.fonts.load(F.body(700, 50), names + ko),
     document.fonts.load(F.body(800, 50), names),
   ]).catch(() => {});
-  const [logo, art] = await Promise.all([loadImg("/brand/logo.svg"), loadImg("/brand/dancers.svg")]);
+  const [logo, art, photo] = await Promise.all([
+    loadImg("/brand/logo.svg"),
+    loadImg("/brand/dancers.svg"),
+    // 사진 문제면 링크에서 보이는 것과 같은 (1위를 가린) 사진을 스토리에도 넣음. 못 불러오면 글자 목록으로
+    c.image?.url ? loadImg(c.image.url, !c.image.url.startsWith("/")) : null,
+  ]);
 
   const cv = document.createElement("canvas");
   cv.width = W;
@@ -103,8 +109,23 @@ export async function makeStoryImage(quiz) {
   g.fillText(q2, qx, qy);
   g.fillText(q3, qx + w2, qy);
 
+  if (photo) drawPhoto(g, photo, quiz.options, py + ph + 50);
+  else drawList(g, c, quiz.options, py + ph + 70);
+
+  // 맨 아래 띠
+  g.fillStyle = C.muted;
+  g.font = F.head(30);
+  g.textAlign = "center";
+  g.fillText("GUESS MY NO.1. · LAB CHASM 2026 · GUESS MY NO.1.", W / 2, H - 50);
+  g.textAlign = "left";
+
+  return new Promise((r) => cv.toBlob(r, "image/png"));
+}
+
+// 글자 문제: 2~5위 목록 + 보기 2x2
+function drawList(g, c, options, y0) {
   // A. 최애 아티스트
-  let y = py + ph + 70;
+  let y = y0;
   g.fillStyle = C.green;
   g.font = F.head(44);
   g.fillText("A.", X, y);
@@ -151,7 +172,7 @@ export async function makeStoryImage(quiz) {
   g.fillText("WHO'S MY NO.1?", X, y);
   y += 24;
   const gap = 18, bw = (CW - gap) / 2, bh = 118;
-  quiz.options.slice(0, 4).forEach((o, i) => {
+  options.slice(0, 4).forEach((o, i) => {
     const bx = X + (i % 2) * (bw + gap);
     const by = y + Math.floor(i / 2) * (bh + gap);
     g.strokeStyle = C.white;
@@ -167,31 +188,55 @@ export async function makeStoryImage(quiz) {
     g.fillStyle = C.white;
     fitText(g, o.name, bx + 100, by + 75, bw - 118, (s) => F.body(700, s), 40, 22);
   });
-  y += bh * 2 + gap + 56;
+}
+// 사진 문제: 왼쪽에 1위를 가린 결산 사진, 오른쪽에 보기 A~D (링크 화면과 같은 순서)
+function drawPhoto(g, img, options, top) {
+  const boxW = 440, boxH = 800;
+  const k = Math.min(boxW / img.width, boxH / img.height);
+  const w = img.width * k, h = img.height * k;
+  g.drawImage(img, X, top, w, h);
+  g.strokeStyle = C.white;
+  g.lineWidth = 4;
+  g.strokeRect(X + 2, top + 2, w - 4, h - 4);
 
-  // 초록 버튼 (오프셋 그림자)
-  const bh2 = 116;
+  const ox = X + w + 36, ow = X + CW - ox;
+  let y = top + 52;
   g.fillStyle = C.white;
-  g.fillRect(X + 10, y + 10, CW, bh2);
-  g.fillStyle = C.green;
-  g.fillRect(X, y, CW, bh2);
-  g.strokeStyle = C.black;
-  g.lineWidth = 3;
-  g.strokeRect(X + 1.5, y + 1.5, CW - 3, bh2 - 3);
-  g.fillStyle = C.black;
-  g.font = F.ko(800, 48);
-  g.textAlign = "center";
-  g.fillText("링크 눌러서 정답 맞히기", W / 2, y + 76);
-  g.textAlign = "left";
+  g.font = F.head(48);
+  fitText(g, "WHO'S MY NO.1?", ox, y, ow, (s) => F.head(s), 48, 28);
+  y += 30;
+  const bh = 118, gap = 20;
+  options.slice(0, 4).forEach((o, i) => {
+    const by = y + i * (bh + gap);
+    g.strokeStyle = C.white;
+    g.lineWidth = 3;
+    g.strokeRect(ox + 1.5, by + 1.5, ow - 3, bh - 3);
+    g.fillStyle = C.white;
+    g.fillRect(ox, by, 78, bh);
+    g.fillStyle = C.black;
+    g.font = F.head(54);
+    g.textAlign = "center";
+    g.fillText("ABCD"[i], ox + 39, by + 79);
+    g.textAlign = "left";
+    g.fillStyle = C.white;
+    fitText(g, o.name, ox + 100, by + 75, ow - 118, (s) => F.body(700, s), 40, 22);
+  });
+}
 
-  // 맨 아래 띠
-  g.fillStyle = C.muted;
-  g.font = F.head(30);
-  g.textAlign = "center";
-  g.fillText("GUESS MY NO.1. · LAB CHASM 2026 · GUESS MY NO.1.", W / 2, H - 50);
-  g.textAlign = "left";
+// 스토리 올리기 한 번에: 퀴즈 링크를 먼저 복사(링크 스티커용) → 이미지 만들기 → 공유창 또는 저장
+// 복사는 버튼을 누른 그 순간에 해야 브라우저가 허락해서 맨 앞에서 시작함
+export async function postStory(quiz, quizUrl) {
+  const copied = navigator.clipboard?.writeText(quizUrl).then(() => true, () => false) ?? Promise.resolve(false);
+  const blob = await makeStoryImage(quiz);
+  const result = await shareOrDownload(blob, "guess-my-no1.png", quizUrl);
+  return { result, copied: await copied };
+}
 
-  return new Promise((r) => cv.toBlob(r, "image/png"));
+// 스토리 올린 뒤 보여줄 안내 (링크 스티커를 꼭 붙이게)
+export function storyNote({ result, copied }) {
+  if (result === "cancelled") return "";
+  const head = result === "downloaded" ? "이미지를 저장했어요." : "이미지를 보냈어요.";
+  return `${head} 인스타 스토리에 올리고 '링크' 스티커로 퀴즈 링크를 붙여주세요.${copied ? " 링크는 복사해 뒀어요!" : ""}`;
 }
 
 export async function shareOrDownload(blob, filename, url) {

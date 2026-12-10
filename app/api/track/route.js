@@ -12,7 +12,8 @@ const NAMES = new Set([
   "manual_input", // 사진 없이 직접 입력
   "story_make", // 스토리용 이미지 만들기 (공유창/다운로드)
   "link_copy", // 퀴즈 링크 복사
-  "owner_link_copy", // 내 기록 링크 복사
+  "owner_link_copy", // 이어보기(내 기록) 링크 복사
+  "taste_start", // 공유 퀴즈를 푼 뒤 업로드 없이 맛보기 시작
 ]);
 
 const clean = (v, n = 120) => (typeof v === "string" ? v.slice(0, n) : typeof v === "number" || typeof v === "boolean" ? v : undefined);

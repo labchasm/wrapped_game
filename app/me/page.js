@@ -7,12 +7,13 @@ import Hero from "../_components/Hero";
 import QuizCard from "../_components/QuizCard";
 import { track } from "@/lib/track";
 import { api } from "@/lib/client";
-import { makeStoryImage, shareOrDownload } from "../_components/story";
+import { postStory, storyNote } from "../_components/story";
 
 export default function Me() {
   const router = useRouter();
   const [me, setMe] = useState(undefined);
   const [note, setNote] = useState("");
+  const [ownerNote, setOwnerNote] = useState("");
   useEffect(() => {
     api("/api/me").then((r) => setMe(r.data.player || null));
   }, []);
@@ -25,7 +26,7 @@ export default function Me() {
         <Top />
         <main className="page">
           <h2>아직 내 퀴즈가 없어요</h2>
-          <p className="muted">다른 브라우저(인스타 앱 등)에서 만들었다면, 그때 저장한 ‘내 기록 링크’를 열어주세요.</p>
+          <p className="muted">다른 브라우저(인스타 앱 등)에서 만들었다면, 그때 저장한 ‘이어보기 링크’를 열어주세요.</p>
           <Link className="btn" href="/upload">내 결산 올리기</Link>
         </main>
       </>
@@ -35,15 +36,14 @@ export default function Me() {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const quizUrl = `${origin}/q/${q.id}`;
   const ownerUrl = `${origin}/r/${me.secret}`;
-  const copy = async (text, msg) => {
+  const copy = async (text, msg, set = setNote) => {
     await navigator.clipboard?.writeText(text).catch(() => {});
-    setNote(msg);
+    set(msg);
   };
   const story = async () => {
-    const blob = await makeStoryImage(q);
-    const r = await shareOrDownload(blob, "guess-my-no1.png", quizUrl);
-    track("story_make", { result: String(r || "") });
-    if (r === "downloaded") setNote("이미지를 저장했어요. 스토리에 올리고 링크 스티커로 퀴즈 링크를 붙여주세요!");
+    const r = await postStory(q, quizUrl);
+    track("story_make", { result: String(r.result || ""), from: "me" });
+    setNote(storyNote(r));
   };
   const del = async () => {
     if (!confirm("내 결산, 내 퀴즈, 받은 응답, 게임 기록이 모두 삭제돼요. 되돌릴 수 없어요. 삭제할까요?")) return;
@@ -84,6 +84,7 @@ export default function Me() {
           <div className="section-title"><span className="n">SHARE.</span><b>내 퀴즈 공유하기</b></div>
           <button className="btn" onClick={story}>스토리용 이미지 만들기</button>
           <button className="btn" style={{ background: "var(--black)", borderColor: "var(--black)", color: "#fff", boxShadow: "none" }} onClick={() => (track("link_copy"), copy(quizUrl, "퀴즈 링크를 복사했어요!"))}>퀴즈 링크 복사</button>
+          {note && <p className="small" style={{ color: "var(--black)", fontWeight: 700 }}>{note}</p>}
           {!q.playable && (
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>
               {q.unlistedReason === "unverified"
@@ -95,16 +96,16 @@ export default function Me() {
           )}
         </div>
 
-        <div className="card stack">
-          <h3>내 기록 링크 (나만 보관)</h3>
-          <p className="muted small">
-            인스타 앱 안에서 만든 기록은 사파리·크롬에서 안 보일 수 있어요. 이 링크를 열면 어디서든 내 퀴즈와 점수를 다시 볼 수 있어요.
-            다른 사람에게 공유하지 마세요.
-          </p>
-          <button className="btn ghost small" onClick={() => (track("owner_link_copy"), copy(ownerUrl, "내 기록 링크를 복사했어요. 메모장 등에 보관해 주세요."))}>내 기록 링크 복사</button>
-        </div>
-
-        {note && <p className="center small" style={{ color: "var(--accent)" }}>{note}</p>}
+        {/* 다른 브라우저에서 이어보기용 비밀 링크. 퀴즈 링크와 헷갈리지 않게 접어 둠 */}
+        <details className="card">
+          <summary className="muted small" style={{ cursor: "pointer" }}>다른 폰·브라우저에서 이어보기 링크</summary>
+          <div className="stack" style={{ marginTop: 12 }}>
+            <p className="error" style={{ fontSize: 13 }}>⚠ 나만 보관하세요. 이 링크를 연 사람은 내 기록을 그대로 가져가고 삭제까지 할 수 있어요. 스토리에 올리는 건 위의 ‘퀴즈 링크’예요.</p>
+            <p className="muted small">인스타 앱 안에서 만든 기록은 사파리·크롬에서 안 보일 수 있어요. 이 링크를 열면 어디서든 내 퀴즈와 점수를 이어볼 수 있어요.</p>
+            <button className="btn ghost small" onClick={() => (track("owner_link_copy"), copy(ownerUrl, "복사했어요. 메모장 등 나만 보는 곳에 보관해 주세요.", setOwnerNote))}>이어보기 링크 복사</button>
+            {ownerNote && <p className="small" style={{ color: "var(--accent)" }}>{ownerNote}</p>}
+          </div>
+        </details>
 
         <details className="card">
           <summary className="muted small" style={{ cursor: "pointer" }}>다른 사람에게 보이는 내 퀴즈 미리보기</summary>

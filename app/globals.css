@@ -211,3 +211,34 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 .paper .tabs button { color: var(--paper-ink); }
 .paper .tabs button + button { border-left-color: var(--paper-ink); }
 .paper .tabs button.on { background: var(--paper-ink); color: #fff; }
+
+/* 작은 히어로: 업로드·확인 화면처럼 할 일이 많은 화면은 위쪽 흰 블록을 낮게 */
+.hero.compact { min-height: 0; padding: 16px 20px 16px; }
+.hero.compact h2 { font-size: 32px; }
+.hero.compact .art { height: 92%; top: 6px; max-width: 44%; }
+.hero.compact .label { margin-bottom: 6px; }
+
+/* 홈 히어로는 살짝 작게 */
+.hero.home h1.hero-ko { font-size: 40px; margin-top: 118px; }
+.hero.home .art { height: 156px; }
+
+/* 결산 읽는 동안 화면 가운데 진행 표시 */
+.loading-cover { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(16,16,16,.97); text-align: center; padding: 24px; }
+.loading-cover .spin { width: 44px; height: 44px; border-width: 5px; color: var(--green); }
+.loading-cover b { font-size: 18px; }
+
+/* 확인 화면을 촘촘하게 */
+.compact-form .card { padding: 14px 16px; }
+.compact-form .card.paper { padding: 14px 16px 6px; }
+.compact-form .stack { gap: 8px; }
+.compact-form .input { padding: 9px 10px; }
+.compact-form .field.inline { flex-direction: row; align-items: center; gap: 12px; }
+.compact-form .field.inline label { flex: none; width: 64px; }
+.compact-form .preview-img { width: 70%; margin: 0 auto; }
+.check.need { outline: 2px solid var(--red); outline-offset: 6px; }
+
+/* 사진 문제: 사진을 조금 낮게 해서 아래 보기가 첫 화면에 걸쳐 보이게 */
+.quiz-img.fit { width: auto; max-width: 100%; max-height: min(52vh, 460px); margin: 0 auto; cursor: zoom-in; }
+.img-hint { margin-top: -6px; text-align: center; font-size: 13px; color: var(--muted); }
+.zoom { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.94); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+.zoom img { max-width: 100%; max-height: 100%; border: 2px solid var(--text); }

@@ -17,6 +17,7 @@ export default function Play() {
   const [error, setError] = useState("");
   const shownAt = useRef(0);
   const prefetched = useRef(null); // 정답을 보는 동안 미리 받아둔 다음 문제
+  const nextRef = useRef(null); // 답한 뒤 "다음 문제" 버튼까지 내려주기
 
   const load = useCallback(async () => {
     setLoadingNext(true);
@@ -51,6 +52,8 @@ export default function Play() {
       return setError(r.data.error || "답을 저장하지 못했어요.");
     }
     setResult(r.data);
+    // 결과가 그려진 다음, 다음 문제 버튼이 화면 아래에 오도록 내려줌
+    setTimeout(() => nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
     if (!r.data.firstGameFinished) {
       const next = api("/api/game/next");
       prefetched.current = next;
@@ -100,9 +103,9 @@ export default function Play() {
         <Options options={q.quiz.options} onPick={pick} result={result} picked={picked} />
         {result && (
           result.firstGameFinished ? (
-            <Link className="btn" href="/result">결과 보기</Link>
+            <Link ref={nextRef} className="btn" href="/result" style={{ scrollMarginBottom: 24 }}>결과 보기</Link>
           ) : (
-            <div className="stack">
+            <div className="stack" ref={nextRef} style={{ scrollMarginBottom: 24 }}>
               <button className="btn" onClick={load} disabled={loadingNext}>{loadingNext ? "불러오는 중…" : "다음 문제"}</button>
               {q.mode === "extra" && <Link className="btn ghost" href="/result">그만하고 랭킹 보기</Link>}
             </div>

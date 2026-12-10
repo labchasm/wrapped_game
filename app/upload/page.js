@@ -13,17 +13,17 @@ const GUIDE = {
   Spotify: {
     where: "Wrapped 마지막의 요약 카드",
     img: "/examples/spotify.jpg",
-    need: ["Top Artists 1~5", "Top Songs 1~5", "Minutes Listened", "Top Genre"],
+    need: ["최애 아티스트 1~5위", "최애 곡 1~5위", "총 청취 시간(분)", "최애 장르"],
   },
   "Apple Music": {
     where: "리플레이 메인 요약 화면",
     img: "/examples/apple.jpg",
-    need: ["가장 많이 들은 아티스트 1~3", "가장 많이 들은 노래 1~3", "가장 많이 들은 앨범 1~3", "총 청취 시간(분)"],
+    need: ["가장 많이 들은 아티스트 1~3위", "가장 많이 들은 노래 1~3위", "가장 많이 들은 앨범 1~3위", "총 청취 시간(분)"],
   },
   Melon: {
     where: "MY RECORD의 ‘나의 최애 아티스트 TOP5’ 카드",
     img: "/examples/melon.jpg",
-    need: ["최애 아티스트 1~5", "아티스트별 온도(°)"],
+    need: ["최애 아티스트 1~5위", "아티스트별 최애 온도(°)"],
   },
 };
 
@@ -73,7 +73,7 @@ export default function Upload() {
     <>
       <Top right="STEP 01 / 03" />
       <main className="page">
-        <Hero label="01. UPLOAD" title={<>Upload<br />your<br />wrapped</>} art="laptop" />
+        <Hero className="compact" label="01. UPLOAD" title={<>Upload<br />your wrapped</>} art="laptop" />
         <h2>어떤 앱으로 들었나요?</h2>
         <div className="tabs">
           {Object.keys(GUIDE).map((p) => (
@@ -81,8 +81,21 @@ export default function Upload() {
           ))}
         </div>
 
+        {/* 할 일(이미지 고르기 → 읽기)을 먼저, 예시는 그 아래 */}
+        <p style={{ fontWeight: 700 }}>{g.where}을 캡처해서 올려주세요</p>
+        <label className="btn ghost" style={{ cursor: "pointer" }}>
+          {file ? `선택됨: ${file.name}` : "이미지 고르기"}
+          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { setFile(e.target.files?.[0] || null); setError(""); if (e.target.files?.[0]) track("upload_pick", { platform }); }} />
+        </label>
+        {error && <p className="error">{error}</p>}
+        {!manualOnly && (
+          <button className="btn" disabled={!file || busy} onClick={submit}>
+            {busy ? "읽는 중…" : "결산 읽기"}
+          </button>
+        )}
+
         <div className="card paper stack" style={{ paddingBottom: 18 }}>
-          <h3>{g.where}을 캡처해서 올려주세요</h3>
+          <h3>이런 화면이면 돼요</h3>
           <img className="example-img" src={g.img} alt={`${platform} 예시 화면 (내용은 가려짐)`} />
           <p className="small muted center">초록 박스 안의 정보가 보이면 돼요</p>
           <ul className="muted small" style={{ paddingLeft: 18 }}>
@@ -91,25 +104,30 @@ export default function Upload() {
           <p className="muted small">최소 1~3위 아티스트가 보여야 해요.</p>
         </div>
 
-        <label className="btn ghost" style={{ cursor: "pointer" }}>
-          {file ? `선택됨: ${file.name}` : "이미지 고르기"}
-          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { setFile(e.target.files?.[0] || null); setError(""); if (e.target.files?.[0]) track("upload_pick", { platform }); }} />
-        </label>
-
         <p className="muted small">
-          올린 이미지는 청취 정보를 읽는 데에만 쓰고 저장하지 않아요. 글자 인식에는 외부 AI(OpenAI)를 사용해요.
+          원본은 저장하지 않아요(1위를 가린 사진만 문제로 써요). 글자 인식에는 외부 AI(OpenAI)를 사용해요.
         </p>
-        {error && <p className="error">{error}</p>}
-
-        <div className="spacer" />
-        {!manualOnly && (
-          <button className="btn" disabled={!file || busy} onClick={submit}>
-            {busy ? "읽는 중… (10초 정도 걸려요)" : "결산 읽기"}
-          </button>
-        )}
         <button className={manualOnly ? "btn" : "link"} onClick={goManual}>이미지 없이 직접 입력할래요</button>
       </main>
+      {busy && <ReadingCover />}
     </>
+  );
+}
+
+// 결산 읽는 10초 동안 화면 가운데에 보여주는 진행 표시 (문구가 몇 초마다 바뀜)
+const READING_STEPS = ["캡처를 읽고 있어요", "아티스트·곡을 찾고 있어요", "1위를 가릴 자리를 잡고 있어요", "거의 다 됐어요"];
+function ReadingCover() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => Math.min(n + 1, READING_STEPS.length - 1)), 3000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="loading-cover" role="status" aria-live="polite">
+      <span className="spin" />
+      <b>{READING_STEPS[i]}…</b>
+      <p className="muted small">10초 정도 걸려요. 화면을 닫지 말아주세요.</p>
+    </div>
   );
 }
 

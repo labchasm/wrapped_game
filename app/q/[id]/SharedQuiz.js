@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import Top from "../../_components/Top";
 import QuizCard from "../../_components/QuizCard";
 import Options from "../../_components/Options";
+import Hero from "../../_components/Hero";
+import { track } from "@/lib/track";
 import { api } from "@/lib/client";
 
 export default function SharedQuiz({ id }) {
@@ -33,7 +35,22 @@ export default function SharedQuiz({ id }) {
     setResult(r.data);
   }
 
-  if (error) return <><Top /><main className="page"><p className="error">{error}</p><Link className="btn" href="/">GUESS MY NO.1. 하러 가기</Link></main></>;
+  // 삭제된 퀴즈 등: 여기서 끝나지 않게 무슨 게임인지 보여주고 홈으로
+  if (error) {
+    return (
+      <>
+        <Top />
+        <main className="page">
+          <Hero className="home" label="LAB CHASM 2026" art="dancers">
+            <h1 className="hero-ko">음악 연말결산<br />취향 감별 <span className="en">Quiz</span></h1>
+            <p className="lead" style={{ fontSize: 18, marginTop: 14, position: "relative" }}>내가 올해 가장 많이 들은 아티스트,<br />다른 사람이 맞힐 수 있을까?</p>
+          </Hero>
+          <p className="error">{error} 삭제됐거나 주소가 잘못된 것 같아요.</p>
+          <Link className="btn" href="/">GUESS MY NO.1. 하러 가기</Link>
+        </main>
+      </>
+    );
+  }
   if (!data) return <><Top /><main className="page"><p className="muted">불러오는 중…</p></main></>;
   const answer = result?.distribution.options.find((o) => o.isCorrect)?.name;
 
@@ -55,6 +72,8 @@ export default function SharedQuiz({ id }) {
             <h2 style={{ fontFamily: "var(--font-head)", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>WHAT&apos;S YOUR NO.1?</h2>
             <p className="muted small">내 연말 결산을 올리면 다른 사람들의 1위도 맞혀볼 수 있어요.</p>
             <Link className="btn" href="/upload">내 결산 올리고 시작하기</Link>
+            {/* 결산 캡처가 아직 없는 사람도 바로 떠나지 않게 */}
+            <Link className="btn ghost" style={{ color: "var(--black)", borderColor: "var(--black)" }} href="/taste" onClick={() => track("taste_start")}>업로드 없이 3문제 더 맞혀보기</Link>
           </div>
         )}
       </main>

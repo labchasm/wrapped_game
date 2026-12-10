@@ -4,9 +4,13 @@ import { useEffect, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
+import { track } from "@/lib/track";
+import { postStory, storyNote } from "../_components/story";
 
 export default function Result() {
   const [me, setMe] = useState(undefined);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     api("/api/me").then((r) => setMe(r.data.player || null));
   }, []);
@@ -24,6 +28,14 @@ export default function Result() {
     );
   }
   const rk = me.ranking;
+  const story = async () => {
+    if (!me.myQuiz) return;
+    setBusy(true);
+    const r = await postStory(me.myQuiz, `${window.location.origin}/q/${me.myQuiz.id}`);
+    setBusy(false);
+    track("story_make", { result: String(r.result || ""), from: "result" });
+    setNote(storyNote(r));
+  };
   return (
     <>
       <Top right="STEP 03 / 03" />
@@ -38,26 +50,37 @@ export default function Result() {
             : message(fg.correct, fg.total)}
         </p>
 
+        {/* 순위만 크게. 점수 계산 설명은 접어 둠 */}
         {rk && (
-          <div className="card paper stack" style={{ paddingBottom: 18 }}>
-            <div className="section-title"><span className="n">RANK.</span><b>지금 내 랭킹</b></div>
-            <div className="stats">
-              <div className="stat big"><span className="muted small">순위</span><b>{rk.rank}위 <span className="muted small">/ {rk.count}명</span></b></div>
-              <div className="stat big"><span className="muted small">상위</span><b>{rk.topPercent != null ? `${rk.topPercent}%` : "집계 중"}</b></div>
-              <div className="stat"><span className="muted small">누적 정답</span><b>{rk.correct} / {rk.answered}</b></div>
-              <div className="stat"><span className="muted small">랭킹 점수</span><b>{rk.score}</b></div>
-            </div>
-            <p className="muted small">
-              랭킹 점수 = 누적 정답 수 × 정답률. 더 풀수록 오르지만 찍으면 정답률이 깎여요.
-              {rk.average != null && ` 전체 평균 정답률 ${rk.average}%.`}
-              {rk.topPercent == null && " 참여자가 더 모이면 상위 %가 보여요."}
-            </p>
+          <div className="card paper stack" style={{ paddingBottom: 14 }}>
+            <div className="section-title"><span className="n">RANK.</span><b>지금 내 순위</b></div>
+            <div className="big-score" style={{ fontSize: 56 }}>{rk.rank}위<small> / {rk.count}명</small></div>
+            <details>
+              <summary className="muted small" style={{ cursor: "pointer" }}>점수 자세히 보기</summary>
+              <div className="stats" style={{ marginTop: 10 }}>
+                <div className="stat"><span className="muted small">상위</span><b>{rk.topPercent != null ? `${rk.topPercent}%` : "집계 중"}</b></div>
+                <div className="stat"><span className="muted small">누적 정답</span><b>{rk.correct} / {rk.answered}</b></div>
+                <div className="stat"><span className="muted small">랭킹 점수</span><b>{rk.score}</b></div>
+                {rk.average != null && <div className="stat"><span className="muted small">전체 평균 정답률</span><b>{rk.average}%</b></div>}
+              </div>
+              <p className="muted small" style={{ marginTop: 8 }}>
+                랭킹 점수 = 누적 정답 수 × 정답률. 더 풀수록 오르지만 찍으면 정답률이 깎여요.
+                {rk.topPercent == null && " 참여자가 더 모이면 상위 %가 보여요."}
+              </p>
+            </details>
           </div>
         )}
 
         <div className="spacer" />
-        <Link className="btn" href="/play">문제 더 풀고 랭킹 올리기</Link>
-        <Link className="btn ghost" href="/me">내 퀴즈 공유 · 응답 보기</Link>
+        {/* 퍼지려면 공유가 1순위 */}
+        {me.myQuiz && (
+          <>
+            <button className="btn" onClick={story} disabled={busy}>{busy ? "이미지 만드는 중…" : "내 퀴즈 스토리에 올리기"}</button>
+            {note && <p className="center small" style={{ color: "var(--accent)", fontWeight: 700 }}>{note}</p>}
+          </>
+        )}
+        <Link className={me.myQuiz ? "btn ghost" : "btn"} href="/play">문제 더 풀고 랭킹 올리기</Link>
+        <Link className="link" href="/me">내 퀴즈 응답 보기</Link>
       </main>
     </>
   );

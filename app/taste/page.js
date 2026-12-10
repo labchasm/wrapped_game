@@ -1,0 +1,117 @@
+"use client";
+// 맛보기: 결산을 올리기 전에 다른 사람 1위를 몇 문제 더 맞혀보기 (공유 링크를 풀고 온 사람용)
+// 몇 문제 풀었는지는 이 탭(sessionStorage)에만 셈. 다 풀면 "내 결산 올리기"로 안내
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Top from "../_components/Top";
+import QuizCard from "../_components/QuizCard";
+import Options from "../_components/Options";
+import { api } from "@/lib/client";
+
+const SIZE = 3;
+const KEY = "wg_taste";
+const readCount = () => {
+  try {
+    return Number(sessionStorage.getItem(KEY)) || 0;
+  } catch {
+    return 0;
+  }
+};
+
+export default function Taste() {
+  const router = useRouter();
+  const [q, setQ] = useState(null);
+  const [count, setCount] = useState(0);
+  const [result, setResult] = useState(null);
+  const [picked, setPicked] = useState(null);
+  const [error, setError] = useState("");
+  const [over, setOver] = useState(false);
+  const shownAt = useRef(0);
+  const nextRef = useRef(null);
+
+  const load = useCallback(async () => {
+    const n = readCount();
+    setCount(n);
+    if (n >= SIZE) return setOver(true);
+    const r = await api("/api/game/taste");
+    if (!r.ok) return setError(r.data.error || "문제를 불러오지 못했어요.");
+    if (r.data.mode === "player") return router.replace("/play");
+    if (r.data.mode !== "taste") return setOver(true);
+    setResult(null);
+    setPicked(null);
+    setQ(r.data.quiz);
+    shownAt.current = performance.now();
+    window.scrollTo(0, 0);
+  }, [router]);
+
+  useEffect(() => {
+    const t = setTimeout(load, 0);
+    return () => clearTimeout(t);
+  }, [load]);
+
+  async function pick(optionId) {
+    if (picked) return;
+    setPicked(optionId);
+    const r = await api("/api/answer", { method: "POST", body: { quizId: q.id, optionId, ms: performance.now() - shownAt.current, route: "share" } });
+    if (!r.ok) {
+      setPicked(null);
+      return setError(r.data.error || "답을 저장하지 못했어요.");
+    }
+    const n = readCount() + 1;
+    try {
+      sessionStorage.setItem(KEY, String(n));
+    } catch {}
+    setCount(n);
+    setResult(r.data);
+    setTimeout(() => nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
+  }
+
+  if (error) return <Shell><p className="error">{error}</p><Link className="btn" href="/upload">내 결산 올리고 시작하기</Link></Shell>;
+  if (over && !q) return <Shell><YourTurn /></Shell>;
+  if (!q) return <Shell><p className="muted">문제를 고르는 중…</p></Shell>;
+
+  const answer = result?.distribution.options.find((o) => o.isCorrect)?.name;
+  const last = count >= SIZE;
+  return (
+    <>
+      <Top right={`TRY · ${Math.min(count + (result ? 0 : 1), SIZE)} / ${SIZE}`} />
+      <main className="page">
+        <p className="muted small">업로드 없이 맛보기 · 다른 리스너의 1위를 맞혀보세요</p>
+        <QuizCard quiz={q} reveal={answer} />
+        {result && (
+          <div className="stack" style={{ gap: 4 }}>
+            <p className={`verdict ${result.correct ? "good" : "bad"}`}>{result.correct ? "Correct!" : "Wrong!"}</p>
+            <p className="center" style={{ fontWeight: 800 }}>{result.correct ? "정답이에요!" : `아쉬워요! 정답은 ${answer}`}</p>
+          </div>
+        )}
+        <Options options={q.options} onPick={pick} result={result} picked={picked} />
+        {result && (
+          <div ref={nextRef} style={{ scrollMarginBottom: 24 }} className="stack">
+            {last ? <YourTurn /> : <button className="btn" onClick={load}>다음 문제 ({count + 1} / {SIZE})</button>}
+          </div>
+        )}
+      </main>
+    </>
+  );
+}
+
+function YourTurn() {
+  return (
+    <div className="paper stack" style={{ marginTop: 8 }}>
+      <p className="label">YOUR TURN</p>
+      <h2 style={{ fontFamily: "var(--font-head)", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>WHAT&apos;S YOUR NO.1?</h2>
+      <p className="muted small">이번엔 내 차례! 내 연말 결산을 올리면 친구들이 내 1위를 맞혀요. 문제도 계속 풀 수 있어요.</p>
+      <Link className="btn" href="/upload">내 결산 올리고 시작하기</Link>
+    </div>
+  );
+}
+
+function Shell({ children }) {
+  return (
+    <>
+      <Top />
+      <main className="page">{children}</main>
+    </>
+  );
+}
