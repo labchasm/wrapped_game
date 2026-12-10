@@ -155,8 +155,9 @@ Supabase 대시보드 → Table Editor 에서 각 테이블을 CSV로 내려받�
 - `quiz_options` + `answers`: 어떤 보기가 나왔고 무엇을 골랐는지 (취향 인식 데이터)
 - 랩캐즘 팔로워 체크: `submissions.raw` 안의 `follower: true` (확인 화면 "랩캐즘 팔로워입니다!", 기본 해제, 자기 신고라 실제 팔로우 여부는 모름). SQL Editor 에서 세기:
   `select count(*) from submissions where raw->>'follower' = 'true';`
-- `events`: 방문·업로드·공유 같은 행동 기록 (성과 정리용). `name` 종류: `visit`(페이지 열람, `props` 에 유입 경로 `ref`·`utm_*`), `upload_pick`, `extract_ok`/`extract_fail`, `manual_input`, `quiz_created`, `story_make`, `link_copy`, `owner_link_copy`, `data_delete`. 모든 기록에 접속 환경(`props.device`, 예: `iOS 18 · 인스타 앱`)이 붙음. `visitor` 는 브라우저별 임의 id라 결산을 안 올린 방문자도 셀 수 있음
+- `events`: 방문·업로드·공유 같은 행동 기록 (성과 정리용). `name` 종류: `visit`(페이지 열람, `props` 에 유입 경로 `ref`·`utm_*`), `upload_pick`, `extract_ok`/`extract_fail`, `manual_input`, `quiz_created`, `story_make`, `link_copy`, `owner_link_copy`, `taste_start`, `share_answer`(친구 링크에서 답함), `cta_upload`("내 결산 올리고 시작하기" 누름, `props.from`: `shared`/`taste`), `data_delete`. 모든 기록에 접속 환경(`props.device`, 예: `iOS 18 · 인스타 앱`)이 붙음. `visitor` 는 브라우저별 임의 id라 결산을 안 올린 방문자도 셀 수 있음
   - 예) 날짜별 방문자 수: `select date(created_at), count(distinct visitor) from events where name='visit' group by 1 order by 1;`
   - 예) 유입 경로별 퀴즈 생성까지 간 비율은 `visitor` 로 `visit` 과 `quiz_created`(player_id → `players`) 를 이어서 봄
+- **팀 성과 대시보드 (별도 사이트, `stats-site/` 폴더)**: 위 숫자(방문자, 업로드·친구 링크 퍼널, 유입 경로, 인식 성공률, 공유, 재방문, 기기)를 한 화면에서 봄. 랩캐즘 팀 내부용으로 게임 사이트와 따로 배포하고, 등록한 사람별 비밀번호로만 열림. 설정·배포 방법은 [stats-site/README.md](stats-site/README.md)
 - `players.device`, `quizzes.device_key`: 접속 환경. IP 는 그대로 저장하지 않고 OS와 묶어 해시로만 저장
 - 같은 결산 중복: `quizzes.duplicate_of` 가 있으면 먼저 올라온 같은 결산이 있다는 뜻 (일반 게임 출제 제외, 공유 링크로는 풀림)

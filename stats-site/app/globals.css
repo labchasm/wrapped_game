@@ -1,0 +1,75 @@
+/* 게임 사이트 app/globals.css 에서 대시보드에 필요한 부분만 가져옴 (색·폰트 같게) */
+/* 랩캐즘 브랜드 가이드(Branding-Lab) 기준
+   - 컬러: BLACK #101010 / GREEN #18D85F / BLUE #1393FD / RED #FB2E46 / PINK #EA69FF
+   - 폰트: 한글 헤드라인 카트고딕(헤드라인 전용) · 본문 Pretendard Variable
+           영문 헤드라인 ANTON(헤드라인 전용) · 본문 Switzer Variable
+   - 행간 140%, 자간 -2%
+   - 그래픽: 직각 프레임. 텍스트·이미지 프레임은 곡선 없는 직사각형 → radius 0 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
+@import url("https://api.fontshare.com/v2/css?f[]=switzer@1,2&display=swap");
+
+
+:root {
+  --black: #101010;
+  --green: #18D85F;
+  --blue: #1393FD;
+  --red: #FB2E46;
+  --pink: #EA69FF;
+
+  --bg: var(--black);
+  --surface: #1a1a1a;
+  --surface-2: #262626;
+  --line: #333;
+  --text: #ffffff;
+  --muted: #9a9a9a;
+  --accent: var(--green);
+  --accent-ink: var(--black);
+  --good: var(--green);
+  --bad: var(--red);
+  --radius: 0;
+  --paper: #ffffff;
+  --paper-ink: #101010;
+  --paper-muted: #6b6b6b;
+  --shadow: 4px 4px 0 #fff;
+  --font-head: "Anton", "Kart Gothic", "Pretendard Variable", sans-serif;
+  --font-ko-head: "Kart Gothic", "Pretendard Variable", sans-serif;
+  --font: "Switzer", "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; padding: 0; margin: 0; }
+html, body { word-break: keep-all; overflow-wrap: anywhere; background: #000; color: var(--text); font-family: var(--font); line-height: 1.4; letter-spacing: -0.02em; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+img { max-width: 100%; }
+
+/* ---------- 프레임 ---------- */
+.frame { width: 100%; max-width: 430px; min-height: 100dvh; margin: 0 auto; background: var(--bg); display: flex; flex-direction: column; overflow-x: hidden; }
+.page { flex: 1; padding: 20px 20px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 10; }
+.top > span { font-family: var(--font-head); font-size: 13px; letter-spacing: .02em; color: var(--text); }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-head); font-size: 16px; letter-spacing: .01em; color: var(--text); }
+.logo-box { width: 28px; height: 28px; background: #fff; display: inline-grid; place-items: center; }
+.logo-box img { display: block; }
+
+/* ---------- 타이포 ---------- */
+.display { font-family: var(--font-head); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: .95; }
+h1 { font-family: var(--font-head); font-size: 56px; line-height: .95; font-weight: 400; letter-spacing: 0; text-transform: uppercase; }
+h2 { font-size: 22px; font-weight: 800; line-height: 1.3; }
+h3 { font-size: 15px; font-weight: 700; }
+p { line-height: 1.4; }
+.label { font-family: var(--font-head); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+.row { display: flex; gap: 8px; align-items: center; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.spacer { flex: 1; min-height: 8px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); padding: 18px; }
+.btn { display: block; width: 100%; padding: 17px 16px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 16px; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: transform .08s, box-shadow .08s; }
+.btn:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 #fff; }
+.btn:disabled { opacity: .4; cursor: default; box-shadow: none; }
+.btn.ghost { background: transparent; color: var(--text); border: 2px solid var(--text); box-shadow: none; }
+.btn.small { padding: 10px 12px; font-size: 14px; box-shadow: none; }
+.error { color: var(--bad); font-size: 14px; font-weight: 700; }

@@ -14,6 +14,8 @@ const NAMES = new Set([
   "link_copy", // 퀴즈 링크 복사
   "owner_link_copy", // 이어보기(내 기록) 링크 복사
   "taste_start", // 공유 퀴즈를 푼 뒤 업로드 없이 맛보기 시작
+  "share_answer", // 친구 퀴즈 링크(/q)에서 답함 (방문자와 이어 보려고. 답 자체는 answers 에 있음)
+  "cta_upload", // "내 결산 올리고 시작하기" 누름 (props.from: shared=친구 퀴즈 화면, taste=맛보기 끝)
 ]);
 
 const clean = (v, n = 120) => (typeof v === "string" ? v.slice(0, n) : typeof v === "number" || typeof v === "boolean" ? v : undefined);

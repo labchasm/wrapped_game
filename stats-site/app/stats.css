@@ -1,0 +1,30 @@
+/* 운영자 대시보드 (/stats) 전용. 색은 globals.css 변수 사용 */
+.st h1 { font-size: 44px; }
+.st h2 { font-size: 18px; }
+.st-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.st-ctrl { display: flex; border: 1px solid var(--line); }
+.st-ctrl button { background: none; border: 0; padding: 8px 10px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.st-ctrl button + button { border-left: 1px solid var(--line); }
+.st-ctrl button.on { background: var(--text); color: var(--black); font-weight: 800; }
+.st-input { width: 100%; padding: 14px; background: var(--surface); border: 1px solid var(--line); }
+.st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.st-tile { background: var(--surface); border: 1px solid var(--line); padding: 12px; }
+.card .st-tile { background: var(--surface-2); }
+.st-num { font-family: var(--font-head); font-size: 34px; line-height: 1.1; }
+.st-daily + .st-daily { margin-top: 8px; }
+.st-cols { display: flex; align-items: flex-end; gap: 2px; height: 72px; margin-top: 6px; border-bottom: 1px solid var(--line); }
+.st-col { flex: 1; height: 100%; display: flex; align-items: flex-end; background: none; border: 0; padding: 0; cursor: pointer; }
+.st-col span { display: block; width: 100%; min-height: 1px; background: var(--green); }
+.st-col.on span { background: var(--text); }
+.st-axis { display: flex; justify-content: space-between; font-size: 11px; margin-top: 4px; }
+.st-bars { display: flex; flex-direction: column; gap: 8px; }
+.st-bar-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.st-bar-top b { white-space: nowrap; }
+.st-track { height: 8px; background: var(--surface-2); margin-top: 3px; }
+.st-track span { display: block; height: 100%; background: var(--green); }
+.st-bar.side { padding-left: 12px; border-left: 2px solid var(--line); }
+.st-bar.side .st-track span { background: var(--muted); }
+.st-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.st-table th { text-align: left; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 4px; }
+.st-table td { border-bottom: 1px solid var(--line); padding: 6px 4px; }
+.st-table th:not(:first-child), .st-table td:not(:first-child) { text-align: right; white-space: nowrap; }

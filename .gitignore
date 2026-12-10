@@ -46,3 +46,7 @@ next-env.d.ts
 
 # 멤버 결산 데이터 = 퀴즈 정답. 저장소에 올리지 않음 (data/members.example.json 참고)
 /data/members.json
+
+# 팀 성과 대시보드 (별도 사이트)
+/stats-site/node_modules
+/stats-site/.next/

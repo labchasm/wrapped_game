@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "stats-site/.next/**",
+    "stats-site/node_modules/**",
   ]),
 ]);
 

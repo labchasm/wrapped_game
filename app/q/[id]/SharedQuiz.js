@@ -33,6 +33,7 @@ export default function SharedQuiz({ id }) {
     const r = await api("/api/answer", { method: "POST", body: { quizId: id, optionId, ms: performance.now() - shownAt.current, route: "share" } });
     if (!r.ok) return setError(r.data.error || "답을 저장하지 못했어요.");
     setResult(r.data);
+    track("share_answer", { correct: !!r.data.correct });
   }
 
   // 삭제된 퀴즈 등: 여기서 끝나지 않게 무슨 게임인지 보여주고 홈으로
@@ -71,7 +72,7 @@ export default function SharedQuiz({ id }) {
             <p className="label">YOUR TURN</p>
             <h2 style={{ fontFamily: "var(--font-head)", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>WHAT&apos;S YOUR NO.1?</h2>
             <p className="muted small">내 연말 결산을 올리면 다른 사람들의 1위도 맞혀볼 수 있어요.</p>
-            <Link className="btn" href="/upload">내 결산 올리고 시작하기</Link>
+            <Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "shared" })}>내 결산 올리고 시작하기</Link>
             {/* 결산 캡처가 아직 없는 사람도 바로 떠나지 않게 */}
             <Link className="btn ghost" style={{ color: "var(--black)", borderColor: "var(--black)" }} href="/taste" onClick={() => track("taste_start")}>업로드 없이 3문제 더 맞혀보기</Link>
           </div>
