@@ -63,31 +63,33 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
       if (url) URL.revokeObjectURL(url);
     };
   }, [quiz]);
+  // 어느 공유로 친구가 들어왔는지 대시보드 유입 경로에서 보이게 링크 끝에 표시를 붙임
+  const tagged = (src, medium = "share") => `${url}${url.includes("?") ? "&" : "?"}utm_source=${src}&utm_medium=${medium}`;
   const go = async (to) => {
     let result = "opened";
     if (to === "story") {
       if (busy) return;
       setBusy(true);
       setNote("스토리 이미지 만드는 중…");
-      const r = await postStory(quiz, url);
+      const r = await postStory(quiz, tagged("story"));
       setBusy(false);
       track("story_make", { result: String(r.result || ""), from });
       setNote(storyNote(r));
       return;
     }
     if (to === "link") {
-      const ok = await navigator.clipboard?.writeText(url).then(() => true, () => false);
+      const ok = await navigator.clipboard?.writeText(tagged("copy")).then(() => true, () => false);
       result = ok ? "copied" : "failed";
       if (ok) track("link_copy");
       setNote(ok ? "퀴즈 링크를 복사했어요!" : "복사를 못 했어요. 주소창의 링크를 복사해 주세요.");
     } else if (to === "kakao") {
-      result = await shareKakao({ url, title, description, imageUrl });
+      result = await shareKakao({ url: tagged("kakao"), title, description, imageUrl });
       setNote(kakaoNote(result));
     } else {
       // 버튼 누른 그 순간에 새 창을 열어야 팝업이 안 막힘
       const href = to === "x"
-        ? `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
-        : `https://www.threads.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+        ? `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(tagged("x"))}`
+        : `https://www.threads.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(tagged("threads"))}`;
       window.open(href, "_blank", "noopener");
       setNote("");
     }
