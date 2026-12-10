@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Top from "../../_components/Top";
+import FollowCard from "../../_components/FollowCard";
 import ReportButton from "../../_components/ReportButton";
 import QuizCard from "../../_components/QuizCard";
 import Options from "../../_components/Options";
@@ -78,6 +79,7 @@ export default function SharedQuiz({ id }) {
             <Link className="btn ghost" style={{ color: "var(--black)", borderColor: "var(--black)" }} href="/taste" onClick={() => track("taste_start")}>업로드 없이 3문제 더 맞혀보기</Link>
           </div>
         )}
+        {result && <FollowCard from="shared" />}
         <ReportButton quizId={id} route="share" />
       </main>
     </>

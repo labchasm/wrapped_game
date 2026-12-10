@@ -6,6 +6,7 @@ import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
 import { track } from "@/lib/track";
 import { postStory, storyNote } from "../_components/story";
+import FollowCard from "../_components/FollowCard";
 
 export default function Result() {
   const [me, setMe] = useState(undefined);
@@ -81,6 +82,7 @@ export default function Result() {
         )}
         <Link className={me.myQuiz ? "btn ghost" : "btn"} href="/play">문제 더 풀고 랭킹 올리기</Link>
         <Link className="link" href="/me">내 퀴즈 응답 보기</Link>
+        <FollowCard from="result" />
       </main>
     </>
   );

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Top from "./_components/Top";
 import Hero from "./_components/Hero";
 import { api } from "@/lib/client";
+import FollowCard from "./_components/FollowCard";
 
 const TICKER = "GUESS MY NO.1. · LAB CHASM 2026 YEAR-END · SPOTIFY · APPLE MUSIC · MELON · ";
 
@@ -53,6 +54,8 @@ export default function Home() {
           <Step n="02" t="다른 사람의 1위 맞히기" d="2위 이하 기록을 보고 4지선다로" />
           <Step n="03" t="내 퀴즈 공유하기" d="친구들은 내 1위를 맞힐 수 있을까?" />
         </div>
+
+        <FollowCard from="home" />
 
       </main>
     </>

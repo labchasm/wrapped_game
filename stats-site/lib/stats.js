@@ -169,6 +169,12 @@ export async function computeStats({ days = 14 } = {}) {
     ownerLinkCopy: byName("owner_link_copy").length,
   };
 
+  // ---------- 랩캐즘 팔로우 버튼 ----------
+  const FOLLOW_FROM = { home: "홈", result: "결과 화면", shared: "친구 퀴즈 화면", taste: "맛보기 끝" };
+  const followFrom = new Map();
+  for (const e of byName("follow_click")) bump(followFrom, FOLLOW_FROM[e.props?.from] || e.props?.from || "?");
+  const follow = { clicks: byName("follow_click").length, people: named("follow_click").size, from: top(followFrom, 6) };
+
   // 퀴즈별 링크 효과
   const linkVisitors = new Map();
   for (const e of visits) {
@@ -261,6 +267,7 @@ export async function computeStats({ days = 14 } = {}) {
     manual,
     uploads,
     share,
+    follow,
     topQuizzes,
     reported,
     game,

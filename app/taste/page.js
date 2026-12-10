@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Top from "../_components/Top";
 import ReportButton from "../_components/ReportButton";
+import FollowCard from "../_components/FollowCard";
 import QuizCard from "../_components/QuizCard";
 import Options from "../_components/Options";
 import { api } from "@/lib/client";
@@ -70,7 +71,7 @@ export default function Taste() {
   }
 
   if (error) return <Shell><p className="error">{error}</p><Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>내 결산 올리고 시작하기</Link></Shell>;
-  if (over && !q) return <Shell><YourTurn /></Shell>;
+  if (over && !q) return <Shell><YourTurn /><FollowCard from="taste" /></Shell>;
   if (!q) return <Shell><p className="muted">문제를 고르는 중…</p></Shell>;
 
   const answer = result?.distribution.options.find((o) => o.isCorrect)?.name;
@@ -90,7 +91,7 @@ export default function Taste() {
         <Options options={q.options} onPick={pick} result={result} picked={picked} />
         {result && (
           <div ref={nextRef} style={{ scrollMarginBottom: 24 }} className="stack">
-            {last ? <YourTurn /> : <button className="btn" onClick={load}>다음 문제 ({count + 1} / {SIZE})</button>}
+            {last ? <><YourTurn /><FollowCard from="taste" /></> : <button className="btn" onClick={load}>다음 문제 ({count + 1} / {SIZE})</button>}
           </div>
         )}
         <ReportButton key={q.id} quizId={q.id} route="taste" />

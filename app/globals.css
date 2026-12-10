@@ -259,3 +259,10 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 .up-pick { display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding-top: 14px; padding-bottom: 14px; }
 .up-pick.done { border-color: var(--accent); color: var(--accent); }
 .up-pick img { width: 22px; height: 32px; object-fit: cover; }
+
+/* ---------- 랩캐즘 팔로우 카드 (app/_components/FollowCard.js) ---------- */
+.follow-card { border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.follow-head { font-family: var(--font-head); font-size: 22px; line-height: 1; letter-spacing: .01em; }
+.follow-head span { color: var(--pink); }
+.follow-text { display: flex; flex-direction: column; gap: 6px; }
+.paper .follow-card { border-color: var(--paper-ink); }

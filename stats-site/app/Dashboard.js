@@ -161,6 +161,11 @@ function Body({ d }) {
         <p className="muted small">퀴즈 링크 복사 {fmt(d.share.linkCopy)}번 · 이어보기 링크 복사 {fmt(d.share.ownerLinkCopy)}번</p>
       </Section>
 
+      <Section title="랩캐즘 팔로우 버튼" hint="'랩캐즘 팔로우하기'를 누른 수. 실제로 팔로우했는지는 인스타에서 확인해야 해요">
+        <p className="muted small">누른 사람 {fmt(d.follow?.people ?? 0)}명 · 누른 횟수 {fmt(d.follow?.clicks ?? 0)}번</p>
+        <Bars rows={d.follow?.from ?? []} title="어디서 눌렀나" />
+      </Section>
+
       <Section title="링크가 많이 열린 퀴즈" hint="상위 10개">
         <Table head={["닉네임", "링크 방문", "답", "정답률"]} rows={d.topQuizzes.map((r) => [`${r.nickname} · ${r.platform}`, fmt(r.visitors), fmt(r.answers), r.correct != null ? `${r.correct}%` : "-"])} empty="아직 기록이 없어요" />
       </Section>
