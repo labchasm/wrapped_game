@@ -95,7 +95,8 @@ export default function Upload() {
           <img src={g.img} alt={`${platform} 예시 화면 (내용은 가려짐)`} />
           <div>
             <p style={{ fontWeight: 800 }}>{g.where}</p>
-            <p className="small muted">초록 박스 안 정보가 보이면 돼요: {g.need.join(" · ")}</p>
+            <p className="small muted">초록 박스 안 정보가 보이면 돼요</p>
+            <p className="small muted">{g.need.map((n) => <span key={n}>· {n}<br /></span>)}</p>
             <p className="small muted">1~3위 아티스트는 꼭 보여야 해요.</p>
           </div>
         </div>
@@ -115,7 +116,7 @@ export default function Upload() {
         <p className="muted small">
           원본은 저장하지 않아요(1위를 가린 사진만 문제로 써요). 글자 인식에는 외부 AI(OpenAI)를 사용해요.
         </p>
-        <button className={manualOnly ? "btn" : "link"} onClick={goManual}>이미지 없이 직접 입력할래요</button>
+        <button className={manualOnly ? "btn" : "link"} style={manualOnly ? undefined : { color: "var(--accent)", fontWeight: 800 }} onClick={goManual}>이미지 없이 직접 입력할래요</button>
       </main>
       {busy && <ReadingCover />}
     </>
