@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- 링크 미리보기(OG)·탭 아이콘 원본. scripts/share-images/render.mjs 가 이 파일을 열어 PNG로 찍음 -->
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=block" rel="stylesheet">
+<style>
+@font-face { font-family: "Kart Gothic"; src: url("../../public/fonts/KartGothic-ExtraBold.woff2") format("woff2"); font-weight: 800; }
+@font-face { font-family: "Kart Gothic"; src: url("../../public/fonts/KartGothic-Bold.woff2") format("woff2"); font-weight: 700; }
+:root { --black:#101010; --green:#18D85F; --paper:#fff; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#888; }
+.og { width:1200px; height:630px; position:relative; overflow:hidden; letter-spacing:-0.02em; }
+.en { font-family:"Anton"; font-weight:400; letter-spacing:0; text-transform:uppercase; }
+.ko { font-family:"Kart Gothic"; font-weight:800; }
+.label { font-family:"Anton"; font-size:30px; letter-spacing:.04em; }
+.bar { position:absolute; left:0; right:0; bottom:0; height:86px; background:var(--black); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 64px; }
+.bar .brand { display:flex; align-items:center; gap:16px; font-family:"Anton"; font-size:34px; }
+.bar .logo { width:52px; height:52px; background:#fff; display:grid; place-items:center; }
+.bar .logo img { width:38px; height:38px; }
+.bar .right { font-family:"Anton"; font-size:34px; color:var(--green); }
+
+/* 홈 */
+#home { background:var(--paper); color:var(--black); }
+#home .art { position:absolute; right:40px; top:30px; height:470px; }
+#home .txt { position:absolute; left:64px; top:48px; }
+#home h1 { font-size:92px; line-height:1.12; margin-top:64px; }
+#home h1 .en, #quiz h1 .en { text-transform:none; }
+#home h1 .en { font-size:104px; }
+#home p { font-family:"Kart Gothic"; font-weight:700; font-size:32px; margin-top:18px; line-height:1.35; }
+
+/* 친구 퀴즈 */
+#quiz { background:var(--black); color:#fff; }
+#quiz .label { color:var(--green); }
+#quiz .txt { position:absolute; left:64px; top:0; height:544px; display:flex; flex-direction:column; justify-content:center; }
+#quiz h1 { font-size:88px; line-height:1.14; margin-top:22px; }
+#quiz .card { position:absolute; right:64px; top:102px; width:400px; background:var(--paper); color:var(--black); padding:28px 30px 30px; box-shadow:10px 10px 0 var(--green); }
+#quiz .card .label { color:var(--black); font-size:24px; }
+#quiz .rank { display:flex; align-items:center; gap:18px; margin-top:14px; }
+#quiz .rank .n { font-family:"Anton"; font-size:64px; line-height:1; }
+#quiz .rank .mask { flex:1; height:46px; background:var(--black); }
+#quiz .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:24px; }
+#quiz .opts div { border:3px solid var(--black); height:62px; display:flex; align-items:center; padding:0 16px; font-family:"Anton"; font-size:30px; gap:14px; }
+#quiz .opts div span { font-family:"Kart Gothic"; font-weight:800; font-size:30px; }
+#quiz .opts div.on { background:var(--green); }
+#quiz .bar { background:var(--green); color:var(--black); }
+#quiz .bar .right { color:var(--black); }
+
+/* 아이콘: 흰 정사각 + 검정 로고 (사이트 상단 로고와 같은 모양) */
+.icon { background:#fff; display:grid; place-items:center; }
+.icon img { width:74%; height:74%; }
+</style></head>
+<body>
+<div class="og" id="home">
+  <img class="art" src="../../public/brand/dancers.svg" alt="">
+  <div class="txt">
+    <p class="label">LAB CHASM 2026</p>
+    <h1 class="ko">음악 연말결산<br>취향 감별 <span class="en">Quiz</span></h1>
+    <p>내가 올해 가장 많이 들은 아티스트,<br>다른 사람이 맞힐 수 있을까?</p>
+  </div>
+  <div class="bar"><span class="brand"><span class="logo"><img src="../../public/brand/logo.svg" alt=""></span>LAB CHASM</span><span class="right">GUESS MY NO.1.</span></div>
+</div>
+
+<div class="og" id="quiz">
+  <div class="txt">
+    <p class="label">SHARED QUIZ</p>
+    <h1 class="ko">내 올해 1위<br>아티스트<br>맞춰봐!</h1>
+  </div>
+  <div class="card">
+    <p class="label">MY 2026 TOP ARTIST</p>
+    <div class="rank"><span class="n">NO.1</span><span class="mask"></span></div>
+    <div class="opts">
+      <div>A <span>?</span></div><div>B <span>?</span></div>
+      <div>C <span>?</span></div><div>D <span>?</span></div>
+    </div>
+  </div>
+  <div class="bar"><span class="brand"><span class="logo"><img src="../../public/brand/logo.svg" alt=""></span>LAB CHASM</span><span class="right">GUESS MY NO.1.</span></div>
+</div>
+
+<div class="icon" id="icon" style="width:512px;height:512px"><img src="../../public/brand/logo.svg" alt=""></div>
+</body></html>
