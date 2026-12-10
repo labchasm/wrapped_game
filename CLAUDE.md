@@ -20,7 +20,7 @@ LAB CHASM 2026 연말 결산 퀴즈 "GUESS MY NO.1." — 결산 캡처를 올리
 ## 절대 하지 말 것
 
 - **`data/members.json` 을 커밋하지 않기** — 멤버 퀴즈 정답. `.gitignore` 에 있음. 저장소가 공개 상태일 수 있음
-- **`.env.local` 이나 키 값을 출력·커밋하지 않기** — `ANTHROPIC_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. 키 이름만 확인할 땐 값이 안 보이게
+- **`.env.local` 이나 키 값을 출력·커밋하지 않기** — `OPENAI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. 키 이름만 확인할 땐 값이 안 보이게
 - **Supabase 키를 브라우저 코드에 넣지 않기** — DB 접근은 서버(`lib/store.js`)에서만. RLS 켜고 정책 없음
 - **정답(`is_correct`)을 답하기 전에 브라우저로 보내지 않기** — `publicQuiz()` 를 거쳐서만 퀴즈를 내보냄
 - **원본 결산 이미지를 저장하지 않기** — 1위 아티스트 사진이 들어 있음. 게임용으로는 서버에서 1위를 가린 버전(`lib/maskImage.js`)만 저장 (Supabase Storage `quiz-images`)
@@ -33,7 +33,7 @@ LAB CHASM 2026 연말 결산 퀴즈 "GUESS MY NO.1." — 결산 캡처를 올리
 
 - **저장소 접근은 `lib/store.js` 함수만** (`insert`, `select`, `selectOne`, `update`, `remove`, `upsertIgnore`). Supabase가 없으면 `.data/db.json` 로 자동 전환되고, 로컬 모드는 UNIQUE·CASCADE를 흉내냄. 새 테이블을 만들면 `supabase/schema.sql` 과 `store.js` 의 `TABLES`·`UNIQUE`·`CASCADE` 도 같이 고치기
 - **API는 `lib/http.js` 의 `route()` 로 감싸기** — 오류 처리와 `UserFacingError`(사용자에게 보여줄 한국어 메시지) 처리가 들어 있음
-- **Claude API는 `lib/claude.js` 에서만.** 모델 `claude-opus-5-5`, 구조화 출력(`output_config.format` json_schema). 이미지 인식 결과는 `cleanExtract()` 로 정리
+- **AI 호출은 `lib/ai.js` 에서만.** OpenAI Responses API, 모델은 환경변수 `OPENAI_MODEL`(기본 `gpt-6.1-sol`), 구조화 출력(`text.format` json_schema strict). 이미지는 긴 변 2048px·32px 칸 2500개 이하로 줄여 `detail: "original"` 로 보냄(좌표가 그 크기 기준). 이미지 인식 결과는 `cleanExtract()` 로 정리
 - **아티스트 이름 비교는 `lib/artists.js` 의 `sameArtist`·`creditsInclude`** 사용 (대소문자·괄호·피처링 처리). 직접 문자열 비교하지 않기
 - **1위를 가리는 규칙은 `lib/clues.js` 의 `buildClues()`** — 1위 아티스트 곡·앨범은 제목은 보이고 아티스트만 가림(`artist_masked`), 제목에 1위 이름이 있으면 줄 전체(`masked`). 추정 아티스트(`artist_guessed`)는 단서에 표시 안 함
 - **사진 문제 가릴 위치는 `/api/extract` 에서 한 번 정해 서명** — 플랫폼 고정 위치(`lib/masks.js`) + AI가 준 1위 이름·사진 픽셀 좌표(`readWrappedImage` 의 `boxes`). 확인 화면 미리보기와 저장 이미지가 같은 `plan` 을 씀. 1위를 고치면 사진 문제는 꺼짐
@@ -60,7 +60,7 @@ npm run dev       # 로컬 서버
 
 - 화면을 바꿨으면 375px 폭에서 직접 열어 확인
 - 내 퀴즈·결과 화면은 내 퀴즈가 있어야 보임 → 운영 DB에 테스트 데이터를 만들지 말고, 로컬 JSON 모드(키 비움)에서 확인하거나 브라우저에서 `/api/me` 응답을 가짜로 바꿔 확인
-- 이미지 인식은 Claude API 비용이 들어요. 필요할 때만 호출
+- 이미지 인식은 OpenAI API 비용이 들어요. 필요할 때만 호출
 
 ## 배포
 

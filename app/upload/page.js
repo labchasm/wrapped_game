@@ -92,7 +92,7 @@ export default function Upload() {
         </label>
 
         <p className="muted small">
-          올린 이미지는 청취 정보를 읽는 데에만 쓰고 저장하지 않아요. 글자 인식에는 외부 AI(Anthropic Claude)를 사용해요.
+          올린 이미지는 청취 정보를 읽는 데에만 쓰고 저장하지 않아요. 글자 인식에는 외부 AI(OpenAI)를 사용해요.
         </p>
         {error && <p className="error">{error}</p>}
 

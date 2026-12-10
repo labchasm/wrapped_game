@@ -61,7 +61,7 @@ npm run member-images -- --force   # 사진을 다시 만들기 (가릴 위치�
 |---|---|
 | 호스팅 | Vercel — 팀 `lab-chasm`, 프로젝트 `wrapped-game` |
 | DB | Supabase (스키마: `supabase/schema.sql`) |
-| AI | Anthropic Claude API (`claude-opus-5-5`) |
+| AI | OpenAI API (기본 `gpt-6.1-sol`, `OPENAI_MODEL` 로 변경) |
 | 저장소 | https://github.com/labchasm/wrapped_game |
 
 **지금은 GitHub에 올려도 자동 배포되지 않아요.** (labchasm 조직에 Vercel GitHub 앱 허용이 필요 → [할일](docs/할일.md))
@@ -78,7 +78,8 @@ vercel deploy --prod --scope lab-chasm
 
 | 이름 | 설명 |
 |---|---|
-| `ANTHROPIC_API_KEY` | Claude API 키 (이미지 인식, 오답 보기 생성) |
+| `OPENAI_API_KEY` | OpenAI API 키 (이미지 인식, 오답 보기 생성) |
+| `OPENAI_MODEL` | 선택. 쓸 모델 이름 (비우면 `gpt-6.1-sol`) |
 | `SUPABASE_URL` | Supabase 프로젝트 URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | service role 키. **서버 전용, 절대 공개 금지** |
 | `RANK_MIN_PLAYERS` | 상위 N% 를 보여주기 시작하는 인원. 운영 30 |
@@ -102,7 +103,7 @@ app/
   globals.css          디자인 전체 (색·폰트 변수는 맨 위 :root)
 lib/
   store.js             저장소 (Supabase ↔ 로컬 JSON 자동 전환). 게임 로직은 이 파일 함수만 씀
-  claude.js            Claude API: 결산 이미지 읽기, 오답 후보 생성
+  ai.js                OpenAI API: 결산 이미지 읽기, 오답 후보 생성
   clues.js · names.js  단서 만들기 · 이름 비교 (브라우저·서버 공용)
   masks.js             사진 문제에서 가릴 위치 (브라우저 미리보기·서버 공용)
   maskImage.js         서버: 멜론 카드 찾기, 가린 이미지 만들기(sharp)
@@ -126,10 +127,10 @@ scripts/member-images.mjs  멤버 문제에 가린 사진 붙이기
 - **원본 이미지는 저장하지 않음.** 게임에는 **1위를 가린 사진**(사진 문제) 또는 텍스트로 다시 그린 단서(글자 문제)만 노출
 - **사진 문제:** 플랫폼별로 가릴 위치를 미리 정해둠(`lib/masks.js`). 스포티파이 요약 카드·애플 리플레이는 9:16 공유 이미지일 때만, 멜론은 화면 캡처에서 카드 영역을 색으로 찾아서(`lib/maskImage.js`) 가림. 모양이 안 맞으면 글자 문제로. 확인 화면에서 미리보기를 보고 '글자로 내기'를 고를 수도 있음
   - 인식할 때 서버가 이미지에 서명 → 퀴즈 만들 때 같은 이미지를 다시 받아 가린 버전(폭 720px JPEG)만 Supabase Storage `quiz-images`(공개 버킷)에 저장. 내 데이터 삭제 시 같이 삭제
-- **1위 아티스트의 곡·앨범은 ??? 로 가림.** 스포티파이 요약 카드엔 곡 아티스트가 없어서 Claude가 추정 → 애플 뮤직 검색으로 확인 → 확인 화면에서 사용자가 수정. 추정값은 단서에 표시하지 않음
+- **1위 아티스트의 곡·앨범은 ??? 로 가림.** 스포티파이 요약 카드엔 곡 아티스트가 없어서 AI가 추정 → 애플 뮤직 검색으로 확인 → 확인 화면에서 사용자가 수정. 추정값은 단서에 표시하지 않음
 - **정답은 답하기 전 브라우저로 보내지 않음.** 채점은 서버에서
 - **보기 4개는 퀴즈 생성 때 한 번 정해 저장.** 모두 같은 보기를 보고, 보기 ID로 집계
-- **오답 보기:** 동시 청취 풀(다른 참여자 결산) 최대 1개 + Claude 후보(애플 뮤직에서 실존 확인) + 예비 목록
+- **오답 보기:** 동시 청취 풀(다른 참여자 결산) 최대 1개 + AI 후보(애플 뮤직에서 실존 확인) + 예비 목록
 - **첫 게임:** 5문제(문제가 5개 미만이면 있는 만큼). 멤버 문제도 다른 참여자와 똑같이 섞어서 냄 (화면에도 구분 표시 없음)
 - **랭킹 점수 = 누적 정답 수 × 정답률** (일반 게임 응답만, 첫 게임 완료자만). 상위 N%는 랭킹 대상이 `RANK_MIN_PLAYERS`명 이상일 때 표시
 - **공유 링크 응답**은 퀴즈 통계에만 반영, 랭킹에는 미반영
