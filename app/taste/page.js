@@ -78,7 +78,7 @@ export default function Taste() {
     setTimeout(() => nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
   }
 
-  if (error) return <Shell><p className="error">{error}</p><Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>내 결산 올리고 시작하기</Link></Shell>;
+  if (error) return <Shell><p className="error">{error}</p><Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>나도 내 퀴즈 만들기</Link></Shell>;
   if (over && !q) return <Shell><YourTurn /><FollowCard from="taste" /></Shell>;
   if (!q) return <Shell><p className="muted">문제를 고르는 중…</p></Shell>;
 
@@ -114,7 +114,7 @@ function YourTurn() {
       <p className="label">YOUR TURN</p>
       <h2 style={{ fontFamily: "var(--font-head)", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>WHAT&apos;S YOUR NO.1?</h2>
       <p className="muted small">이번엔 내 차례! 내 연말 결산을 올리면 친구들이 내 1위를 맞혀요. 문제도 계속 풀 수 있어요.</p>
-      <Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>내 결산 올리고 시작하기</Link>
+      <Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>나도 내 퀴즈 만들기</Link>
     </div>
   );
 }

@@ -79,10 +79,10 @@ export default function SharedQuiz({ id }) {
           <div className="paper stack" style={{ marginTop: 8 }}>
             <p className="label">YOUR TURN</p>
             <h2 style={{ fontFamily: "var(--font-head)", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>WHAT&apos;S YOUR NO.1?</h2>
-            <p className="muted small">내 연말 결산을 올리면 다른 사람들의 1위도 맞혀볼 수 있어요.</p>
-            <Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "shared" })}>내 결산 올리고 시작하기</Link>
+            <p className="muted small">내 결산을 올리면 나도 친구들에게 내 1위 퀴즈를 낼 수 있어요.</p>
+            <Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "shared" })}>나도 내 퀴즈 만들기</Link>
             {/* 결산 캡처가 아직 없는 사람도 바로 떠나지 않게 */}
-            <Link className="btn ghost" style={{ color: "var(--black)", borderColor: "var(--black)" }} href="/taste" onClick={() => track("taste_start")}>업로드 없이 3문제 더 맞혀보기</Link>
+            <Link className="btn ghost" style={{ color: "var(--black)", borderColor: "var(--black)" }} href="/taste" onClick={() => track("taste_start")}>다른 사람 문제 더 풀어보기</Link>
           </div>
         )}
         {result && <FollowCard from="shared" />}
