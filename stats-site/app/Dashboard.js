@@ -116,17 +116,17 @@ function Body({ d }) {
       <div className="st-tiles st-sec" id="summary">
         <Tile label="방문자" value={fmt(s.visitors)} note="브라우저 기준" />
         <Tile label="퀴즈 만든 사람" value={fmt(s.makers)} note={s.visitors ? `방문자의 ${pct(s.makers, s.visitors)}%` : ""} />
-        <Tile label="공유한 사람" value={fmt(s.sharers)} note={s.shareRate != null ? `만든 사람의 ${s.shareRate}%` : ""} />
-        <Tile label="링크로 푼 답" value={fmt(s.shareAnswers)} note={`전체 답 ${fmt(s.answers)}`} />
+        <Tile label="공유 행동 이용자" value={fmt(s.sharers)} note={s.shareRate != null ? `만든 사람의 ${s.shareRate}%` : ""} />
+        <Tile label="공유·맛보기 답" value={fmt(s.shareAnswers)} note={`전체 답 ${fmt(s.answers)}`} />
       </div>
 
       <Section id="daily" title="날짜별" hint="막대를 누르면 그날 숫자가 보여요 (한국 시간 기준)">
         <Daily rows={d.daily} field="visitors" label="방문자" />
         <Daily rows={d.daily} field="quizzes" label="퀴즈 완성" />
-        <Daily rows={d.daily} field="shareAnswers" label="친구 링크에서 답함" />
+        <Daily rows={d.daily} field="shareAnswers" label="공유·맛보기 답" />
       </Section>
 
-      <Section id="upload" title="업로드 퍼널" hint="방문자 중 각 단계까지 온 사람 수. 다음 단계로 넘어간 비율은 오른쪽">
+      <Section id="upload" title="업로드 퍼널" hint="기존 기록 전체의 단계별 도달 수 (순차 퍼널 아님). 아래 신규 순차 퍼널과 구분해 보세요.">
         <Funnel steps={d.uploadFunnel} />
       </Section>
 
@@ -134,7 +134,7 @@ function Body({ d }) {
         <Funnel steps={d.linkFunnel} />
       </Section>
 
-      <Section id="source" title="유입 경로" hint="첫 방문 기준. 랩캐즘 인스타에 올리는 링크 끝에 ?utm_source=instagram&utm_medium=story(스토리)·bio(프로필 링크)·post(게시물)를 붙이면 따로 세어져요">
+      <Section id="source" title="유입 경로" hint="브라우저별 최초 방문 기준. UTM·외부 링크·앱 추정을 구분해요.">
         <Table head={["어디서", "방문자", "퀴즈 완성"]} rows={d.sources.map((r) => [r.name, fmt(r.count), `${fmt(r.made)} (${pct(r.made, r.count) ?? 0}%)`])} />
         <Bars rows={d.landing} title="첫 페이지" />
       </Section>
@@ -164,6 +164,8 @@ function Body({ d }) {
         <p className="muted small">퀴즈 링크 복사 {fmt(d.share.linkCopy)}번 · 이어보기 링크 복사 {fmt(d.share.ownerLinkCopy)}번</p>
       </Section>
 
+      {d.analytics && <AnalyticsDetail a={d.analytics} />}
+
       <Section id="follow" title="랩캐즘 팔로우 버튼" hint="'인스타그램 팔로우하기'를 누른 수. 실제로 팔로우했는지는 인스타에서 확인해야 해요">
         <p className="muted small">누른 사람 {fmt(d.follow?.people ?? 0)}명 · 누른 횟수 {fmt(d.follow?.clicks ?? 0)}번</p>
         <Bars rows={d.follow?.from ?? []} title="어디서 눌렀나" />
@@ -190,7 +192,7 @@ function Body({ d }) {
         <div className="st-tiles">
           <Tile label="첫 게임 완료" value={fmt(d.game.done)} note={`시작 ${fmt(d.game.started)}`} />
           <Tile label="평균 정답" value={d.game.avgCorrect ?? "-"} note={d.game.avgTotal ? `${d.game.avgTotal}문제 중` : ""} />
-          <Tile label="정답률" value={d.game.correctRate.game != null ? `${d.game.correctRate.game}%` : "-"} note={`친구 링크 ${d.game.correctRate.share ?? "-"}%`} />
+          <Tile label="정답률" value={d.game.correctRate.game != null ? `${d.game.correctRate.game}%` : "-"} note={`공유·맛보기 ${d.game.correctRate.share ?? "-"}%`} />
           <Tile label="답 고르는 시간" value={d.game.medianSec != null ? `${d.game.medianSec}초` : "-"} note="중간값" />
         </div>
       </Section>
@@ -212,7 +214,7 @@ const pct = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : null);
 const pctText = (a, b) => (b ? `${pct(a, b)}%` : "-");
 
 // 위쪽에 붙어 있는 칸 이동 메뉴. 지금 보고 있는 칸을 표시 (순서는 화면 순서와 같게)
-const NAV = [["summary", "요약"], ["daily", "날짜별"], ["upload", "업로드"], ["link", "친구 링크"], ["source", "유입 경로"], ["ocr", "사진 인식"], ["subs", "결산"], ["share", "공유"], ["follow", "팔로우"], ["quizzes", "인기 퀴즈"], ["reports", "신고"], ["game", "게임"], ["return", "재방문"], ["device", "기기"]];
+const NAV = [["summary", "요약"], ["daily", "날짜별"], ["upload", "업로드"], ["link", "친구 링크"], ["source", "유입 경로"], ["ocr", "사진 인식"], ["subs", "결산"], ["share", "공유"], ["analytics", "상세 분석"], ["follow", "팔로우"], ["quizzes", "인기 퀴즈"], ["reports", "신고"], ["game", "게임"], ["return", "재방문"], ["device", "기기"]];
 
 function Nav() {
   const [on, setOn] = useState("summary");
@@ -332,4 +334,43 @@ function Table({ head, rows, empty }) {
       <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
     </table>
   );
+}
+
+
+// 신규 지표는 데이터가 쌓이기 전에는 미수집으로 표시한다.
+function AnalyticsDetail({a}){
+ const f=(x)=>x==null?"-":fmt(x),rate=(n,d)=>d?pctText(n,d):"-";
+ const resultLabel={kakao:"SDK 호출",shared:"기기 공유 처리",copied:"복사",opened:"작성창 열기 요청",downloaded:"저장 요청",cancelled:"취소",failed:"실패",unknown:"미확인"};
+ const modeLabel={first:"첫 게임",extra:"추가 게임",share:"친구 퀴즈",taste:"맛보기",photo:"사진형",text:"글자형",preview:"미리보기",unknown:"미확인"};
+ const compare=(rows)=>rows.map(r=>[modeLabel[r.name]||r.name,f(r.shown),f(r.answered),r.response==null?"-":r.response+"%",r.rate==null?"-":r.rate+"%",r.median==null?"-":r.median+"초"]);
+ return <Section id="analytics" title="상세 분석" hint="전체 기간 · 최초 유입 기준. 새 이벤트 지표는 수집 시작 이후만 집계. 발송·게시 완료는 확인할 수 없어요.">
+   <h3>채널별 공유 행동 및 신규 유입</h3>
+   <Table head={["채널","공유 행동","신규 유입","퀴즈 생성","전환율"]} rows={a.shareRows.map(r=>[r.name,f(r.attempts),f(r.visitors),f(r.made),rate(r.made,r.visitors)])}/>
+   <Table head={["채널","이용자","처리 결과(횟수)"]} rows={a.shareRows.map(r=>[r.name,f(r.people),r.detail.map(x=>(resultLabel[x.name]||x.name)+" "+f(x.count)).join(" · ")||"-"])}/>
+   <h3>유입 분류 및 캠페인</h3>
+   <Table head={["구분","신규 방문","퀴즈 생성","전환율"]} rows={a.sourceGroups.map(r=>[r.name,f(r.count),f(r.made),rate(r.made,r.count)])}/>
+   <Table head={["캠페인","신규 방문","퀴즈 생성"]} rows={a.campaigns.map(r=>[r.name,f(r.count),f(r.made)])} empty="캠페인 태그 기록 없음"/>
+   <p className="muted small">친구 퀴즈 링크 최초 유입 후 생성 {f(a.viral.newViaQuiz)}명 / 현재 퀴즈 생성자 {f(a.viral.makers)}명 · 관측 비율 {a.viral.ratio??"-"} (동일 코호트 K-factor 아님)</p>
+   {!a.coverage?<p className="muted small">신규 이벤트는 아직 수집되지 않았어요. 기존 기록만 표시합니다.</p>:<>
+     <p className="muted small">신규 이벤트 관측 시작: {new Date(a.coverage).toLocaleString("ko-KR")}</p>
+     <h3>순차 전환 퍼널</h3>
+     <p className="muted small">신규 수집 시작 이후 처음 방문한 브라우저의 순서대로 도달한 단계. 직접 입력 포함.</p>
+     <p>홈 유입</p><Funnel steps={a.homeFunnel}/>
+     <p>친구 퀴즈 유입</p><Funnel steps={a.friendFunnel}/>
+     <p className="muted small">맛보기 선택 {f(a.taste.starts)}명 · 3문제 완료 관측 {f(a.taste.done)}명 · 응답 {f(a.taste.answered)}명</p>
+     <h3>이미지 인식 품질</h3>
+     <Table head={["플랫폼","인식 성공/시도","중앙/P90(초)","수정/확정","1위 수정"]} rows={a.extracts.map(r=>[r.name,f(r.ok)+"/"+f(r.attempts),r.timed?f(r.median)+" / "+f(r.p90)+" (n="+r.timed+")":"-",r.edits?f(r.changed)+"/"+f(r.edits)+" ("+rate(r.changed,r.edits)+")":"-",r.edits?rate(r.topChanged,r.edits):"-"])}/>
+     <p className="muted small">수정률은 AI 인식 정확도와 동일하지 않아요. 확정된 AI 입력 사례 {f(a.editCount)}건.</p>
+     <Bars rows={a.editFields} title="수정된 정보(확정 사례 수)"/>
+     <h3>첫 게임 문항별 응답</h3>
+     <Table head={["문항","노출 이용자","응답 이용자","응답률"]} rows={a.positions.map(r=>[r.name,f(r.shown),f(r.answered),r.rate==null?"-":r.rate+"%"])}/>
+     <h3>게임 유형·출제 방식·플랫폼</h3>
+     {[a.mode,a.format,a.platform].map((rows,i)=><Table key={i} head={["구분","노출","응답","응답률","정답률","중앙시간"]} rows={compare(rows)}/>)}
+     <p className="muted small">노출 ID와 연결된 응답만 비교. 실제 출제 당시 형식 기준. 시간은 답변 API 처리 포함.</p>
+     <h3>서비스 품질 및 내 퀴즈 관리</h3>
+     <p className="muted small">결과 확인 {f(a.quality.result)}명 · 내 퀴즈 확인 {f(a.quality.myQuiz)}명 · 미리보기 {f(a.quality.preview)}명</p>
+     <Bars rows={a.quality.submit} title="퀴즈 생성 처리 결과"/><Bars rows={a.quality.errors} title="문제 오류"/><Bars rows={a.quality.empty} title="문제 소진"/><Bars rows={a.quality.zoom} title="이미지 확대"/><Bars rows={a.quality.formatChanges} title="출제 방식 변경"/><Bars rows={a.quality.restore} title="기록 복원"/>
+     <p className="muted small">수집 상태: 신규 이벤트 {f(a.diagnostic.v2Events)}건 · 노출 연결 불가 응답 {f(a.diagnostic.unmatchedAnswers)}건. 수집 누락 가능성이 있어요.</p>
+   </>}
+ </Section>
 }

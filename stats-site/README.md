@@ -49,13 +49,15 @@ STATS_KEY=test-pass LOCAL_DB=../.data/db.json npm run dev   # http://localhost:3
 
 | 올리는 곳 | 붙일 주소 |
 | --- | --- |
-| 스토리 링크 스티커 | `https://wrapped-game-nu.vercel.app/?utm_source=instagram&utm_medium=story` |
-| 프로필 링크(링크트리) | `https://wrapped-game-nu.vercel.app/?utm_source=instagram&utm_medium=bio` |
-| 게시물 캡션·댓글 | `https://wrapped-game-nu.vercel.app/?utm_source=instagram&utm_medium=post` |
-| DM | `https://wrapped-game-nu.vercel.app/?utm_source=instagram&utm_medium=dm` |
+| 스토리 링크 스티커 | `https://www.wrapped-game.com/?utm_source=instagram&utm_medium=story` |
+| 프로필 링크(링크트리) | `https://www.wrapped-game.com/?utm_source=instagram&utm_medium=bio` |
+| 게시물 캡션·댓글 | `https://www.wrapped-game.com/?utm_source=instagram&utm_medium=post` |
+| DM | `https://www.wrapped-game.com/?utm_source=instagram&utm_medium=dm` |
 
 스토리를 여러 개 올리면 `&utm_campaign=story1` 처럼 이름을 더 붙여 구분할 수 있어요. 붙이지 않은 링크로 인스타 앱 안에서 들어오면 "인스타그램 · 어디서 왔는지 모름"으로 잡혀요.
 
 ## 친구 공유로 들어온 경우
 
 게임의 공유 버튼이 링크에 `utm_medium=share&utm_source=kakao|threads|x|story|copy` 를 붙이면 "유입 경로"에 "친구 공유 · 카카오톡"처럼 잡혀요. 표시가 없고 이전 사이트 정보도 없으면, 열린 앱(카카오톡·스레드·페이스북·인스타 앱 안)으로 추정해서 보여줘요. "링크가 많이 열린 퀴즈"의 "퀴즈 만듦"은 그 퀴즈 링크로 처음 와서 자기 퀴즈까지 만든 사람 수예요.
+
+추가 지표와 UTM 규칙: [분석 v2](../docs/analytics-v2.md).
