@@ -48,7 +48,7 @@ test("격리된 가상 데이터: 결산 생성 → 첫 게임 → 결과 → �
       return { player, q, w, opts };
     };
     const seeds = [];
-    for (let i = 0; i < 7; i++) seeds.push(await create(i, ["Spotify", "Apple Music", "Melon"][i % 3]));
+    for (let i = 0; i < 7; i++) seeds.push(await create(i, ["Spotify", "Apple Music", "Melon", "YouTube Music"][i % 4]));
     const me = await create(100);
     const guest = await game.createPlayer();
     const taste = await game.tasteQuestion(guest);
@@ -122,7 +122,7 @@ test("격리된 가상 데이터: 결산 생성 → 첫 게임 → 결과 → �
     await store.remove("players", { id: me.player.id });
     assert.equal(await game.findPlayer(me.player.secret), null);
     assert.equal((await store.select("quizzes", { player_id: me.player.id })).length, 0);
-    console.log("FLOW PASS: Spotify/Apple/Melon, consent/quiz, taste/share, 5 answers, first ranking 100%, second player, extra/duplicate, restore, mask/sign/storage, report, deletion");
+    console.log("FLOW PASS: Spotify/Apple/Melon/YouTube, consent/quiz, taste/share, 5 answers, first ranking 100%, second player, extra/duplicate, restore, mask/sign/storage, report, deletion");
   } finally {
     globalThis.fetch = oldFetch;
     process.chdir(cwd);

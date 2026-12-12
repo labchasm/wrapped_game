@@ -208,6 +208,8 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 .quiz-img { display: block; width: 100%; height: auto; border: 2px solid var(--text); background: var(--surface); }
 .paper .quiz-img { border-color: var(--paper-ink); }
 .tabs.two { grid-template-columns: repeat(2, 1fr); }
+.tabs.four { grid-template-columns: repeat(4, 1fr); }
+.tabs.four button { padding: 10px 2px; font-size: 13px; line-height: 1.2; }
 .paper .tabs { border-color: var(--paper-ink); }
 .paper .tabs button { color: var(--paper-ink); }
 .paper .tabs button + button { border-left-color: var(--paper-ink); }

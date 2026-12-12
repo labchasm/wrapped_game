@@ -5,7 +5,7 @@ import { fmt } from "@/lib/client";
 import { track } from "@/lib/track";
 import { questionProps } from "@/lib/analytics";
 
-const PLATFORM_TAG = { Spotify: "green", "Apple Music": "red", Melon: "green" };
+const PLATFORM_TAG = { Spotify: "green", "Apple Music": "red", Melon: "green", "YouTube Music": "red" };
 
 export default function QuizCard({ quiz, reveal, analyticsMode="preview" }) {
   const c = quiz.clues;

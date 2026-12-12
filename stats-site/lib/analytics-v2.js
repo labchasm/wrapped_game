@@ -46,7 +46,7 @@ export function buildAnalytics({events,first,visitorMade,quizzes}){
   const detail=countBy(results,e=>e.props?.result||"unknown");
   return {channel,name,attempts:n,people:people([...results,...attempts]).size,visitors:v,made,conversion:pct(made,v),detail};
  });
- const extracts=["Spotify","Apple Music","Melon"].map(name=>{
+ const extracts=["Spotify","Apple Music","Melon","YouTube Music"].map(name=>{
   const a=events.filter(e=>["extract_ok","extract_fail"].includes(e.name)&&e.props?.platform===name);
   const edits=by("confirm_edit_summary").filter(e=>e.props?.platform===name);
   const times=ms(a);
@@ -59,7 +59,7 @@ export function buildAnalytics({events,first,visitorMade,quizzes}){
  const matched=answer.filter(e=>{const v=viewById.get(e.props.attempt_id);return v&&v.visitor===e.visitor&&v.props.quiz_id===e.props.quiz_id&&v.props.mode===e.props.mode&&v.props.position===e.props.position&&v.props.format===e.props.format&&v.props.platform===e.props.platform});
  const positions=Array.from({length:5},(_,i)=>{const pos=i+1;const shown=view.filter(e=>e.props?.mode==="first"&&e.props?.position===pos);const answered=matched.filter(e=>e.props?.mode==="first"&&e.props?.position===pos);const v=people(shown),a=people(answered.filter(e=>v.has(e.visitor)));return {name:pos+"번",shown:v.size,answered:a.size,rate:pct(a.size,v.size)}});
  const compare=(field,values)=>values.map(name=>{const v=view.filter(e=>e.props?.[field]===name),a=matched.filter(e=>e.props?.[field]===name);return {name,shown:v.length,answered:a.length,correct:a.filter(e=>e.props?.correct).length,rate:pct(a.filter(e=>e.props?.correct).length,a.length),response:pct(a.length,v.length),median:quantile(ms(a),.5)}});
- const mode=compare("mode",["first","extra","share","taste"]),format=compare("format",["photo","text"]),platform=compare("platform",["Spotify","Apple Music","Melon"]);
+ const mode=compare("mode",["first","extra","share","taste"]),format=compare("format",["photo","text"]),platform=compare("platform",["Spotify","Apple Music","Melon","YouTube Music"]);
  const fromV2=firstRows.filter(e=>e.props?.event_version===2);
  const byVisitor=new Map();for(const e of events)if(e.visitor){if(!byVisitor.has(e.visitor))byVisitor.set(e.visitor,[]);byVisitor.get(e.visitor).push(e)}
  // 시간 순서가 있는 방문자 코호트. 새 이벤트가 없던 과거 방문은 분모에 섞지 않음.

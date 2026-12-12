@@ -24,6 +24,11 @@ const GUIDE = {
     img: "/examples/melon.jpg",
     need: ["최애 아티스트 1~5위", "아티스트별 최애 온도(°)"],
   },
+  "YouTube Music": {
+    where: "리캡의 ‘즐겨 들은 아티스트’ 화면",
+    img: null, // TODO: 멤버 캡처를 블러 처리한 /examples/youtube.jpg 넣기
+    need: ["즐겨 들은 아티스트 1~5위"],
+  },
 };
 
 export default function Upload() {
@@ -88,16 +93,16 @@ export default function Upload() {
       <main className="page upload-page">
         <div className="up-step"><span className="n">01</span><h2>연말 결산 이미지 올리기</h2></div>
         <p className="muted small" style={{ marginTop: -6 }}>이용하는 음악 앱의 결산 이미지를 올려주세요!</p>
-        <div className="tabs">
+        <div className="tabs four">
           {Object.keys(GUIDE).map((p) => (
             <button key={p} className={p === platform ? "on" : ""} onClick={() => {if(p!==platform)track("platform_select",{platform:p,from:"upload"});setPlatform(p)}}>{p}</button>
           ))}
         </div>
         <div className="card paper up-example">
-          <img src={g.img} alt={`${platform} 예시 화면 (내용은 가려짐)`} />
+          {g.img && <img src={g.img} alt={`${platform} 예시 화면 (내용은 가려짐)`} />}
           <div>
             <p style={{ fontWeight: 800 }}>{g.where}</p>
-            <p className="small muted">초록 박스 안 정보가 보이면 돼요</p>
+            {g.img && <p className="small muted">초록 박스 안 정보가 보이면 돼요</p>}
             <p className="small muted">{g.need.map((n) => <span key={n}>· {n}<br /></span>)}</p>
             <p className="small muted">1~3위 아티스트는 꼭 보여야 해요.</p>
           </div>

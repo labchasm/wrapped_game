@@ -2,7 +2,7 @@
 
 > 내가 올해 가장 많이 들은 아티스트, 다른 사람이 맞힐 수 있을까?
 
-연말 결산(Spotify Wrapped / Apple Music 리플레이 / Melon MY RECORD) 캡처를 올리면 **1위 아티스트를 가린 퀴즈**가 만들어지고,
+연말 결산(Spotify Wrapped / Apple Music 리플레이 / Melon MY RECORD / YouTube Music 리캡) 캡처를 올리면 **1위 아티스트를 가린 퀴즈**가 만들어지고,
 다른 리스너들의 1위를 4지선다로 맞히는 모바일 웹 게임입니다.
 
 - **운영 주소:** https://wrapped-game-nu.vercel.app

@@ -3,7 +3,7 @@
 // 아래쪽(약 1600~1880)은 인스타 링크 스티커 붙일 자리로 비워 둠.
 const W = 1080, H = 1920, X = 100, CW = W - X * 2;
 const C = { black: "#101010", green: "#18D85F", blue: "#1393FD", red: "#FB2E46", pink: "#EA69FF", white: "#ffffff", muted: "#9a9a9a", line: "#333333", paperMuted: "#6b6b6b" };
-const PLATFORM = { Spotify: C.green, "Apple Music": C.red, Melon: C.green };
+const PLATFORM = { Spotify: C.green, "Apple Music": C.red, Melon: C.green, "YouTube Music": C.red };
 const F = {
   head: (s) => `400 ${s}px "Anton", "Kart Gothic", sans-serif`,
   ko: (w, s) => `${w} ${s}px "Kart Gothic", "Pretendard Variable", "Apple SD Gothic Neo", sans-serif`,
@@ -94,7 +94,7 @@ export async function makeStoryImage(quiz) {
     g.fillText(text, tx + 16, py + 85);
     tx += w + 12;
   };
-  tag(c.platform || "2026", PLATFORM[c.platform] || C.black, c.platform === "Apple Music" ? C.white : C.black);
+  tag(c.platform || "2026", PLATFORM[c.platform] || C.black, PLATFORM[c.platform] === C.red ? C.white : C.black);
 
   g.fillStyle = C.black;
   fitText(g, who, X + 50, py + 368, CW - 100, (s) => F.ko(800, s), 62);

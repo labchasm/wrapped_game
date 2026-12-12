@@ -22,7 +22,7 @@ create table if not exists artists (
 create table if not exists submissions (
   id              uuid primary key,
   player_id       uuid not null references players(id) on delete cascade,
-  platform        text not null check (platform in ('Spotify','Apple Music','Melon')),
+  platform        text not null check (platform in ('Spotify','Apple Music','Melon','YouTube Music')),
   year            int  not null default 2026,
   minutes         int,                         -- null = 이미지에 없음 (0 과 구분)
   genre           text,

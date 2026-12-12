@@ -14,6 +14,7 @@ const SHAPE = {
   Spotify: { artists: 5, songs: 5, albums: 0, minutes: true, genre: true },
   "Apple Music": { artists: 3, songs: 3, albums: 3, minutes: true, genre: false },
   Melon: { artists: 5, songs: 0, albums: 0, minutes: false, genre: false },
+  "YouTube Music": { artists: 5, songs: 0, albums: 0, minutes: false, genre: false },
 };
 
 const CHECK_LABEL = { apple: "애플 뮤직에서 확인", none: "찾지 못함", ai: "AI 추정(확인 못 함)" };

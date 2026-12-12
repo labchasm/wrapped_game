@@ -6,7 +6,7 @@ import Hero from "./_components/Hero";
 import { api } from "@/lib/client";
 import FollowCard from "./_components/FollowCard";
 
-const TICKER = "GUESS MY NO.1. · LAB CHASM 2026 YEAR-END · SPOTIFY · APPLE MUSIC · MELON · ";
+const TICKER = "GUESS MY NO.1. · LAB CHASM 2026 YEAR-END · SPOTIFY · APPLE MUSIC · MELON · YOUTUBE MUSIC · ";
 
 export default function Home() {
   const [me, setMe] = useState(undefined);
@@ -50,7 +50,7 @@ export default function Home() {
         </p>
 
         <div className="steps">
-          <Step n="01" t="내 연말 결산 올리기" d="Spotify · Apple Music · Melon" />
+          <Step n="01" t="내 연말 결산 올리기" d="Spotify · Apple Music · Melon · YouTube Music" />
           <Step n="02" t="다른 사람의 1위 맞히기" d="연말 결산 속 음악 취향을 단서로" />
           <Step n="03" t="내 퀴즈 공유하기" d="친구들은 내 1위를 맞힐 수 있을까?" />
         </div>
