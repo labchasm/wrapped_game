@@ -1,23 +1,15 @@
 import SharedQuiz from "./SharedQuiz";
-import { selectOne } from "@/lib/store";
+import { SHARE_TITLE, SHARE_DESCRIPTION, quizShareUrl } from "@/lib/share";
 
-// 친구 퀴즈 링크 미리보기: 만든 사람 닉네임을 제목에 (정답·단서는 넣지 않음)
+// 공유 미리보기에는 공통 제목만 사용하며 정답·단서는 넣지 않음.
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  let nickname = null;
-  if (/^[0-9a-f-]{36}$/i.test(id)) {
-    try {
-      nickname = (await selectOne("quizzes", { id }, "nickname"))?.nickname || null;
-    } catch {
-      // DB가 잠깐 안 돼도 화면은 떠야 하니 기본 문구로
-    }
-  }
-  const title = nickname ? `@${nickname} 님의 올해 1위 아티스트 맞혀봐!` : "내 올해 1위 아티스트 맞혀봐!";
-  const description = "1위가 가려진 연말 결산을 보고 맞혀보세요";
+  const title = SHARE_TITLE;
+  const description = SHARE_DESCRIPTION;
   return {
     title,
     description,
-    openGraph: { type: "website", siteName: "GUESS MY NO.1.", locale: "ko_KR", title, description, url: `/q/${id}` },
+    openGraph: { type: "website", siteName: "GUESS MY NO.1.", locale: "ko_KR", title, description, url: quizShareUrl(id) },
     twitter: { card: "summary_large_image", title, description },
   };
 }
