@@ -9,7 +9,7 @@ export default function FollowCard({ from }) {
   return (
     <section className="paper follow-card">
       <div className="follow-mast">
-        <span className="brand"><span className="logo-box"><img src="/brand/logo.svg" alt="" width={20} height={20} /></span>LAB CHASM</span>
+        <span className="brand"><img className="brand-wordmark" src="/brand/wordmark-black.svg" alt="LAB CHASM" width={114} height={18} /></span>
         <span className="follow-id">@lab_chasm</span>
       </div>
       <h2 className="follow-title">씬을 깊게, 음악을 넓게</h2>
