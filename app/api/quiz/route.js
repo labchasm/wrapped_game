@@ -6,6 +6,7 @@ import { sameArtist } from "@/lib/artists";
 import { saveQuizImage, verifiedNames, verifyImage } from "@/lib/images";
 import { insert, select, update } from "@/lib/store";
 import { deviceInfo } from "@/lib/device";
+import { validId } from "@/lib/analytics";
 
 export const POST = route(async (req) => {
   const body = await readJSON(req);
@@ -35,9 +36,10 @@ export const POST = route(async (req) => {
   });
   await insert("events", {
     player_id: player.id,
+    visitor: validId(body.visitor),
     name: "quiz_created",
     path: "/confirm",
-    props: { platform: wrapped.platform, photo: !!image, playable: quiz.playable, duplicate: !!quiz.duplicate_of, device: device.label },
+    props: { event_version: 3, quiz_id: quiz.id, platform: wrapped.platform, photo: !!image, playable: quiz.playable, duplicate: !!quiz.duplicate_of, consent_game: !!body.consentGame, consent_content: !!body.consentContent, device: device.label },
     device_key: device.key,
   }).catch((e) => console.warn("event 기록 실패", e.message));
   return json({ quizId: quiz.id });

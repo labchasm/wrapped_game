@@ -2,10 +2,18 @@
 // 랩캐즘 인스타 팔로우 카드 — 매거진 표지 느낌의 흰 페이퍼 블록. 화면 아래쪽에 둠
 // 인스타 앱 안 브라우저에서는 instagram.com 링크를 앱이 가로채 프로필로 바로 열어 줌
 import { track } from "@/lib/track";
+import { useEffect, useRef } from "react";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/lab_chasm/";
 
 export default function FollowCard({ from }) {
+  const button = useRef(null);
+  useEffect(() => {
+    if (!button.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => { if (entries.some(e => e.isIntersecting && e.intersectionRatio >= .5)) { track("follow_impression", { from }); observer.disconnect(); } }, { threshold: .5 });
+    observer.observe(button.current);
+    return () => observer.disconnect();
+  }, [from]);
   return (
     <section className="paper follow-card">
       <div className="follow-mast">
@@ -13,7 +21,7 @@ export default function FollowCard({ from }) {
         <span className="follow-id">@lab_chasm</span>
       </div>
       <h2 className="follow-title">씬을 깊게, 음악을 넓게</h2>
-      <a className="btn small follow-btn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("follow_click", { from })}>
+      <a ref={button} className="btn small follow-btn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("follow_click", { from })}>
         인스타그램 팔로우하기 <span aria-hidden>↗</span>
       </a>
     </section>

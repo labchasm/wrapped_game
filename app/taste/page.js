@@ -11,7 +11,7 @@ import QuizCard from "../_components/QuizCard";
 import Options from "../_components/Options";
 import { api } from "@/lib/client";
 import { questionProps } from "@/lib/analytics";
-import { track, analyticsId } from "@/lib/track";
+import { track, analyticsId, visitor } from "@/lib/track";
 
 const SIZE = 3;
 const KEY = "wg_taste";
@@ -58,8 +58,10 @@ export default function Taste() {
 
   async function pick(optionId) {
     if (picked) return;
+    const choiceMs = performance.now() - shownAt.current;
+    const requestAt = performance.now();
     setPicked(optionId);
-    const r = await api("/api/answer", { method: "POST", body: { quizId: q.id, optionId, ms: performance.now() - shownAt.current, route: "share" } });
+    const r = await api("/api/answer", { method: "POST", body: { quizId: q.id, optionId, ms: choiceMs, route: "share", mode: "taste", visitor: visitor() } });
     if (!r.ok) {
       setPicked(null);
       track("question_error",{...questionProps(q,"taste",count+1),status:r.status,reason:"http_error"});
@@ -71,7 +73,7 @@ export default function Taste() {
     } catch {}
     setCount(n);
     setResult(r.data);
-    if(!r.data.duplicate)track("question_answer",{...questionProps(q,"taste",n),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:q.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current});
+    if(!r.data.duplicate)track("question_answer",{...questionProps(q,"taste",n),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:q.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current,choice_ms:choiceMs,server_ms:performance.now()-requestAt});
     if(n===SIZE)track("taste_complete",{answered_count:n});
     setTimeout(() => nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
   }

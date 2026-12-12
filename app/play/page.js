@@ -9,7 +9,7 @@ import Options from "../_components/Options";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
 import { questionProps } from "@/lib/analytics";
-import { track, analyticsId } from "@/lib/track";
+import { track, analyticsId, visitor } from "@/lib/track";
 
 export default function Play() {
   const router = useRouter();
@@ -47,10 +47,12 @@ export default function Play() {
 
   async function pick(optionId) {
     if (picked) return;
+    const choiceMs = performance.now() - shownAt.current;
+    const requestAt = performance.now();
     setPicked(optionId); // 누르자마자 표시 (채점은 서버에서)
     const r = await api("/api/answer", {
       method: "POST",
-      body: { quizId: q.quiz.id, optionId, ms: performance.now() - shownAt.current, route: "game" },
+      body: { quizId: q.quiz.id, optionId, ms: choiceMs, route: "game", mode: q.mode, visitor: visitor() },
     });
     if (!r.ok) {
       setPicked(null);
@@ -58,7 +60,7 @@ export default function Play() {
       return setError(r.data.error || "답을 저장하지 못했어요.");
     }
     setResult(r.data);
-    if(!r.data.duplicate)track("question_answer",{...questionProps(q.quiz,q.mode,q.index),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:q.quiz.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current});
+    if(!r.data.duplicate)track("question_answer",{...questionProps(q.quiz,q.mode,q.index),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:q.quiz.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current,choice_ms:choiceMs,server_ms:performance.now()-requestAt});
     // 결과가 그려진 다음, 다음 문제 버튼이 화면 아래에 오도록 내려줌
     setTimeout(() => nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
     if (!r.data.firstGameFinished) {

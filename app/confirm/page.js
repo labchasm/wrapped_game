@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
-import { track, analyticsId } from "@/lib/track";
+import { track, analyticsId, visitor } from "@/lib/track";
 import { editSummary } from "@/lib/analytics";
 import { sameArtist } from "@/lib/names";
 import { getImageDraft } from "@/lib/imageDraft";
@@ -94,7 +94,7 @@ export default function Confirm() {
     setBusy(true);
     const r = await api("/api/quiz", {
       method: "POST",
-      body: {
+      body: { visitor: visitor(),
         wrapped, nickname, consentRequired: agree.required, consentGame: agree.game, consentContent: agree.content, follower,
         extracted: w.extracted,
         image: photo && usePhoto ? { dataUrl: photo.dataUrl, token: photo.token, plan: photo.plan, answer: photo.answer } : null,
