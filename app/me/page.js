@@ -9,6 +9,7 @@ import { track } from "@/lib/track";
 import { api } from "@/lib/client";
 import ShareRow from "../_components/ShareRow";
 import { preloadKakao } from "../_components/kakao";
+import { PUBLIC_SITE_URL, SHARE_TITLE, SHARE_DESCRIPTION, quizShareUrl } from "@/lib/share";
 
 export default function Me() {
   const router = useRouter();
@@ -37,7 +38,7 @@ export default function Me() {
   }
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const quizUrl = `${origin}/q/${q.id}`;
+  const quizUrl = quizShareUrl(q.id);
   const ownerUrl = `${origin}/r/${me.secret}`;
   const copy = async (text, msg, set = setNote) => {
     await navigator.clipboard?.writeText(text).catch(() => {});
@@ -106,9 +107,9 @@ export default function Me() {
             from="me"
             quiz={q}
             url={quizUrl}
-            title={q.nickname || me.nickname ? `@${q.nickname || me.nickname} 님의 올해 1위 아티스트 맞혀봐!` : "내 올해 1위 아티스트 맞혀봐!"}
-            description="1위가 가려진 연말 결산을 보고 맞혀보세요"
-            imageUrl={`${origin}/brand/shared-quiz.png`}
+            title={SHARE_TITLE}
+            description={SHARE_DESCRIPTION}
+            imageUrl={`${PUBLIC_SITE_URL}/brand/shared-quiz.png`}
           />
           {!q.playable && (
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>

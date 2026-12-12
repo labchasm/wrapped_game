@@ -3,6 +3,7 @@
 // 보내는 건 랭킹이 아니라 내 퀴즈 링크(/q/퀴즈id)
 import { useEffect, useState } from "react";
 import { track } from "@/lib/track";
+import { tagShareUrl, shareIntentUrl } from "@/lib/share";
 import { shareKakao, kakaoNote } from "./kakao";
 import { makeStoryImage, postStory, storyNote } from "./story";
 
@@ -64,7 +65,7 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
     };
   }, [quiz]);
   // 어느 공유로 친구가 들어왔는지 대시보드 유입 경로에서 보이게 링크 끝에 표시를 붙임
-  const tagged = (src, medium = "share") => `${url}${url.includes("?") ? "&" : "?"}utm_source=${src}&utm_medium=${medium}`;
+  const tagged = (src, medium = "share") => tagShareUrl(url, src, medium);
   const go = async (to) => {
     let result = "opened";
     if (to === "story") {
@@ -87,9 +88,7 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
       setNote(kakaoNote(result));
     } else {
       // 버튼 누른 그 순간에 새 창을 열어야 팝업이 안 막힘
-      const href = to === "x"
-        ? `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(tagged("x"))}`
-        : `https://www.threads.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(tagged("threads"))}`;
+      const href = shareIntentUrl(to, url, title);
       window.open(href, "_blank", "noopener");
       setNote("");
     }
