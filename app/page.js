@@ -35,12 +35,15 @@ export default function Home() {
           <div className="btn" aria-busy="true" style={{ opacity: 0.35, pointerEvents: "none" }}>불러오는 중…</div>
         ) : hasQuiz ? (
           <div className="stack" style={{ gap: 14 }}>
-            <Link className="btn" href="/play">{me.firstGame?.done ? "계속 플레이하기" : "게임 이어하기"}</Link>
+            <Link className="btn" href="/me">내 퀴즈 응답 보기 · 공유하기</Link>
+            <Link className="btn ghost" href="/play">{me.firstGame?.done ? "계속 플레이하기" : me.firstGame?.started ? "게임 이어하기" : "다른 사람 1위 맞히기"}</Link>
             {me.firstGame?.done && <Link className="btn ghost" href="/result">내 점수 · 랭킹</Link>}
-            <Link className="btn ghost" href="/me">내 퀴즈 응답 보기</Link>
           </div>
         ) : (
-          <Link className="btn" href="/upload">내 연말 결산 올리고 시작하기</Link>
+          <div className="stack" style={{ gap: 14 }}>
+            <Link className="btn" href="/upload">내 퀴즈 만들기</Link>
+            <Link className="btn ghost" href="/taste">다른 사람 퀴즈 먼저 풀어보기</Link>
+          </div>
         )}
 
         <div className="marquee" aria-hidden><span>{TICKER.repeat(4)}</span></div>
@@ -51,8 +54,8 @@ export default function Home() {
 
         <div className="steps">
           <Step n="01" t="내 연말 결산 올리기" d="Spotify · Apple Music · Melon" />
-          <Step n="02" t="다른 사람의 1위 맞히기" d="연말 결산 속 음악 취향을 단서로" />
-          <Step n="03" t="내 퀴즈 공유하기" d="친구들은 내 1위를 맞힐 수 있을까?" />
+          <Step n="02" t="내 퀴즈 공유하기" d="친구들은 내 1위를 맞힐 수 있을까?" />
+          <Step n="03" t="다른 사람의 1위 맞히기" d="원할 때 언제든 · 5문제 풀면 랭킹까지" />
         </div>
 
         <FollowCard from="home" />

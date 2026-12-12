@@ -105,7 +105,7 @@ export default function Confirm() {
     if(r.ok&&w.from==="ai"&&originalDraft.current)track("confirm_edit_summary",{...fields,...editSummary(originalDraft.current,w)});
     if (r.ok || r.status === 409) {
       sessionStorage.removeItem("wg_draft");
-      router.push("/play");
+      router.push(r.ok ? "/me?new=1" : "/me");
       return;
     }
     setError(r.data.error || "저장하지 못했어요. 다시 시도해 주세요.");
@@ -236,9 +236,8 @@ export default function Confirm() {
         </div>
 
         {error && <p className="error">{error}</p>}
-        <p className="center small" style={{ color: "var(--accent)", fontWeight: 700 }}>다른 리스너의 퀴즈 5문제를 풀면 내 퀴즈를 공유할 수 있어요!</p>
         <button className="btn" disabled={busy} onClick={submit}>
-          {busy ? "퀴즈 만드는 중…" : "내 퀴즈 만들고 게임 시작"}
+          {busy ? "퀴즈 만드는 중…" : "내 퀴즈 만들기"}
         </button>
       </main>
     </>
