@@ -3,10 +3,12 @@
 // 인스타 앱 안 브라우저에서는 instagram.com 링크를 앱이 가로채 프로필로 바로 열어 줌
 import { track } from "@/lib/track";
 import { useEffect, useRef } from "react";
+import { useT } from "./Lang";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/lab_chasm/";
 
 export default function FollowCard({ from }) {
+  const { t } = useT();
   const button = useRef(null);
   useEffect(() => {
     if (!button.current || typeof IntersectionObserver === "undefined") return;
@@ -20,9 +22,9 @@ export default function FollowCard({ from }) {
         <span className="brand"><img className="brand-wordmark" src="/brand/wordmark-black.svg" alt="LAB CHASM" width={114} height={18} /></span>
         <span className="follow-id">@lab_chasm</span>
       </div>
-      <h2 className="follow-title">씬을 깊게, 음악을 넓게</h2>
+      <h2 className="follow-title">{t("follow_title")}</h2>
       <a ref={button} className="btn small follow-btn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("follow_click", { from })}>
-        인스타그램 팔로우하기 <span aria-hidden>↗</span>
+        {t("follow_btn")} <span aria-hidden>↗</span>
       </a>
     </section>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Top from "../_components/Top";
+import { useT } from "../_components/Lang";
 import ReportButton from "../_components/ReportButton";
 import FollowCard from "../_components/FollowCard";
 import QuizCard from "../_components/QuizCard";
@@ -25,6 +26,7 @@ const readCount = () => {
 
 export default function Taste() {
   const router = useRouter();
+  const { t } = useT();
   const [q, setQ] = useState(null);
   const [count, setCount] = useState(0);
   const [result, setResult] = useState(null);
@@ -40,7 +42,7 @@ export default function Taste() {
     setCount(n);
     if (n >= SIZE) return setOver(true);
     const r = await api("/api/game/taste");
-    if (!r.ok) {track("question_error",{mode:"taste",status:r.status,reason:"http_error"});return setError(r.data.error || "문제를 불러오지 못했어요.");}
+    if (!r.ok) {track("question_error",{mode:"taste",status:r.status,reason:"http_error"});return setError(r.data.error || "err_load_q");}
     if (r.data.mode === "player") return router.replace("/play");
     if (r.data.mode !== "taste") {track("question_empty",{mode:"taste"});return setOver(true);}
     setResult(null);
@@ -65,7 +67,7 @@ export default function Taste() {
     if (!r.ok) {
       setPicked(null);
       track("question_error",{...questionProps(q,"taste",count+1),status:r.status,reason:"http_error"});
-      return setError(r.data.error || "답을 저장하지 못했어요.");
+      return setError(r.data.error || "err_save_answer");
     }
     const n = readCount() + 1;
     try {
@@ -78,9 +80,9 @@ export default function Taste() {
     setTimeout(() => nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
   }
 
-  if (error) return <Shell><p className="error">{error}</p><Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>나도 내 퀴즈 만들기</Link></Shell>;
+  if (error) return <Shell><p className="error">{t(error)}</p><Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>{t("make_own")}</Link></Shell>;
   if (over && !q) return <Shell><YourTurn /><FollowCard from="taste" /></Shell>;
-  if (!q) return <Shell><p className="muted">문제를 고르는 중…</p></Shell>;
+  if (!q) return <Shell><p className="muted">{t("picking")}</p></Shell>;
 
   const answer = result?.distribution.options.find((o) => o.isCorrect)?.name;
   const last = count >= SIZE;
@@ -88,18 +90,18 @@ export default function Taste() {
     <>
       <Top right={`TRY · ${Math.min(count + (result ? 0 : 1), SIZE)} / ${SIZE}`} />
       <main className="page">
-        <p className="muted small">업로드 없이 맛보기 · 다른 리스너의 1위를 맞혀보세요</p>
+        <p className="muted small">{t("taste_note")}</p>
         <QuizCard quiz={q} reveal={answer} analyticsMode={"taste"} />
         {result && (
           <div className="stack" style={{ gap: 4 }}>
             <p className={`verdict ${result.correct ? "good" : "bad"}`}>{result.correct ? "Correct!" : "Wrong!"}</p>
-            <p className="center" style={{ fontWeight: 800 }}>{result.correct ? "정답이에요!" : `아쉬워요! 정답은 ${answer}`}</p>
+            <p className="center" style={{ fontWeight: 800 }}>{result.correct ? t("right") : t("wrong", { answer })}</p>
           </div>
         )}
         <Options options={q.options} onPick={pick} result={result} picked={picked} />
         {result && (
           <div ref={nextRef} style={{ scrollMarginBottom: 24 }} className="stack">
-            {last ? <><YourTurn /><FollowCard from="taste" /></> : <button className="btn" onClick={load}>다음 문제 ({count + 1} / {SIZE})</button>}
+            {last ? <><YourTurn /><FollowCard from="taste" /></> : <button className="btn" onClick={load}>{t("taste_next", { n: count + 1, total: SIZE })}</button>}
           </div>
         )}
         <ReportButton key={q.id} quizId={q.id} route="taste" />
@@ -109,12 +111,13 @@ export default function Taste() {
 }
 
 function YourTurn() {
+  const { t } = useT();
   return (
     <div className="paper stack" style={{ marginTop: 8 }}>
       <p className="label">YOUR TURN</p>
       <h2 style={{ fontFamily: "var(--font-head)", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>WHAT&apos;S YOUR NO.1?</h2>
-      <p className="muted small">이번엔 내 차례! 내 연말 결산을 올리면 친구들이 내 1위를 맞혀요. 문제도 계속 풀 수 있어요.</p>
-      <Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>나도 내 퀴즈 만들기</Link>
+      <p className="muted small">{t("taste_your_turn")}</p>
+      <Link className="btn" href="/upload" onClick={() => track("cta_upload", { from: "taste" })}>{t("make_own")}</Link>
     </div>
   );
 }

@@ -70,7 +70,8 @@ test("운영자가 확정한 화면 문구 유지", () => {
   ]
 ];
   for (const [path, edits] of changes) {
-    const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
+    // 화면 문구는 lib/i18n.js 로 모였으므로 화면 파일 + 문구 목록을 함께 봄
+    const source = readFileSync(new URL("../" + path, import.meta.url), "utf8") + readFileSync(new URL("../lib/i18n.js", import.meta.url), "utf8");
     for (const [before, after] of edits) {
       assert.ok(source.includes(after), path + ": " + after);
       assert.ok(!source.includes(before), path + ": old copy remains");

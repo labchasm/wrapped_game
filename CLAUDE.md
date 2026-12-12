@@ -40,6 +40,7 @@ LAB CHASM 2026 연말 결산 퀴즈 "GUESS MY NO.1." — 결산 캡처를 올리
 - **브라우저·서버 공용 파일**(`lib/names.js`, `lib/clues.js`, `lib/masks.js`)에는 서버 전용 코드(store, fs, sharp)를 import 하지 않기
 - **페이지는 클라이언트 컴포넌트 + API 호출** (`lib/client.js` 의 `api()`). `useEffect` 안에서 바로 `setState` 하면 ESLint(`react-hooks/set-state-in-effect`)가 막음 → `await` 뒤나 `setTimeout` 으로
 - 사용자 식별은 httpOnly 쿠키 `wg_player` (값 = `players.secret`)
+- **화면 문구는 `lib/i18n.js` 에서만** (한국어·영어 한 쌍). 화면에서는 `useT()` 의 `t("키")`, 줄바꿈·강조는 `<Rich>`(`app/_components/Lang.js`). 서버 오류는 한국어로 보내고 영어 화면에서 `lib/client.js` 가 바꿔 보여줌 → 새 오류 문구도 `lib/i18n.js` 오류 칸에 추가. 언어는 `proxy.js` 가 정함(주소 `?lang=` → 쿠키 `wg_lang` → 휴대폰 언어). 한영 비교표: `node scripts/i18n-doc.mjs`
 
 ## 디자인
 

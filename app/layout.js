@@ -1,27 +1,40 @@
 import "./globals.css";
+import { headers } from "next/headers";
 import Track from "./_components/Track";
+import { LangProvider } from "./_components/Lang";
 import { PUBLIC_SITE_URL } from "@/lib/share";
+import { normLang, t, DEFAULT_LANG } from "@/lib/i18n";
 
 const title = "GUESS MY NO.1. — LAB CHASM";
-const description = "내가 올해 가장 많이 들은 아티스트, 다른 사람이 맞힐 수 있을까?";
 
-// 링크 미리보기(카톡·인스타 등). 이미지는 app/opengraph-image.png, 친구 퀴즈는 app/q/[id]/opengraph-image.png
-// 아이콘은 app/favicon.ico · icon.png · apple-icon.png (원본: scripts/share-images/)
-export const metadata = {
-  metadataBase: new URL(PUBLIC_SITE_URL),
-  title,
-  description,
-  openGraph: { type: "website", siteName: "GUESS MY NO.1.", locale: "ko_KR", title, description },
-  twitter: { card: "summary_large_image", title, description },
-};
+// 링크 미리보기(카톡·인스타 등). 이미지는 public/brand/og-home.png(한국어)·og-home-en.png(영어)
+// 친구 퀴즈는 app/q/[id]/page.js 에서 따로 정함. 아이콘은 app/favicon.ico · icon.png · apple-icon.png (원본: scripts/share-images/)
+// 미리보기는 주소에 ?lang=en 이 있을 때만 영어 (proxy.js 의 x-wg-lang-url)
+export async function generateMetadata() {
+  const h = await headers();
+  const lang = normLang(h.get("x-wg-lang-url")) || DEFAULT_LANG;
+  const description = t(lang, "meta_desc");
+  const en = lang === "en";
+  const image = en ? "/brand/og-home-en.png" : "/brand/og-home.png";
+  return {
+    metadataBase: new URL(PUBLIC_SITE_URL),
+    title,
+    description,
+    openGraph: { type: "website", siteName: "GUESS MY NO.1.", locale: en ? "en_US" : "ko_KR", title, description, images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
 
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#101010" };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const lang = normLang((await headers()).get("x-wg-lang")) || DEFAULT_LANG;
   return (
-    <html lang="ko">
+    <html lang={lang}>
       <body>
-        <div className="frame">{children}</div>
+        <LangProvider lang={lang}>
+          <div className="frame">{children}</div>
+        </LangProvider>
         <Track />
       </body>
     </html>

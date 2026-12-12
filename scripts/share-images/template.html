@@ -43,6 +43,27 @@ body { background:#888; }
 #quiz .bar { background:var(--green); color:var(--black); }
 #quiz .bar .right { color:var(--black); }
 
+/* 영어판: 큰 제목은 ANTON 대문자, 본문은 카트고딕(영문 포함) */
+#home-en { background:var(--paper); color:var(--black); }
+#home-en .art { position:absolute; right:40px; top:30px; height:470px; }
+#home-en .txt { position:absolute; left:64px; top:48px; }
+#home-en h1 { font-size:112px; line-height:1; margin-top:56px; }
+#home-en p { font-family:"Kart Gothic"; font-weight:700; font-size:32px; margin-top:22px; line-height:1.35; }
+#quiz-en { background:var(--black); color:#fff; }
+#quiz-en .label { color:var(--green); }
+#quiz-en .txt { position:absolute; left:64px; top:0; height:544px; display:flex; flex-direction:column; justify-content:center; }
+#quiz-en h1 { font-size:96px; line-height:1; margin-top:22px; }
+#quiz-en .card { position:absolute; right:64px; top:102px; width:400px; background:var(--paper); color:var(--black); padding:28px 30px 30px; box-shadow:10px 10px 0 var(--green); }
+#quiz-en .card .label { color:var(--black); font-size:24px; }
+#quiz-en .rank { display:flex; align-items:center; gap:18px; margin-top:14px; }
+#quiz-en .rank .n { font-family:"Anton"; font-size:64px; line-height:1; }
+#quiz-en .rank .mask { flex:1; height:46px; background:var(--black); }
+#quiz-en .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:24px; }
+#quiz-en .opts div { border:3px solid var(--black); height:62px; display:flex; align-items:center; padding:0 16px; font-family:"Anton"; font-size:30px; gap:14px; }
+#quiz-en .opts div span { font-family:"Kart Gothic"; font-weight:800; font-size:30px; }
+#quiz-en .bar { background:var(--green); color:var(--black); }
+#quiz-en .bar .right { color:var(--black); }
+
 /* 아이콘: 작은 정사각형 탭에서는 기존 심볼 유지 */
 .icon { background:#fff; display:grid; place-items:center; }
 .icon img { width:74%; height:74%; }
@@ -62,6 +83,33 @@ body { background:#888; }
   <div class="txt">
     <p class="label">SHARED QUIZ</p>
     <h1 class="ko">내 올해 1위<br>아티스트<br>맞혀봐!</h1>
+  </div>
+  <div class="card">
+    <p class="label">MY 2026 TOP ARTIST</p>
+    <div class="rank"><span class="n">NO.1</span><span class="mask"></span></div>
+    <div class="opts">
+      <div>A <span>?</span></div><div>B <span>?</span></div>
+      <div>C <span>?</span></div><div>D <span>?</span></div>
+    </div>
+  </div>
+  <div class="bar"><span class="brand"><img src="../../public/brand/wordmark-black.svg" alt="LAB CHASM"></span><span class="right">GUESS MY NO.1.</span></div>
+</div>
+
+<!-- 영어판 (주소에 ?lang=en 인 링크 미리보기 · 영어 카카오 공유 이미지) -->
+<div class="og" id="home-en">
+  <img class="art" src="../../public/brand/dancers.svg" alt="">
+  <div class="txt">
+    <p class="label">LAB CHASM 2026</p>
+    <h1 class="en">Who's my<br>No.1 artist?</h1>
+    <p>The artist I played most this year.<br>Can anyone guess who?</p>
+  </div>
+  <div class="bar"><span class="brand"><img src="../../public/brand/wordmark-white.svg" alt="LAB CHASM"></span><span class="right">GUESS MY NO.1.</span></div>
+</div>
+
+<div class="og" id="quiz-en">
+  <div class="txt">
+    <p class="label">SHARED QUIZ</p>
+    <h1 class="en">Guess my<br>No.1 artist<br>of the year!</h1>
   </div>
   <div class="card">
     <p class="label">MY 2026 TOP ARTIST</p>

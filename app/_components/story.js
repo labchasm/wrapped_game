@@ -1,6 +1,8 @@
 // 인스타 스토리용 공유 이미지 (1080x1920). 정답은 절대 그리지 않음.
 // 디자인: 검정 배경 + 흰 가이드북 블록(로고·에셋·질문) + 단서(글자 목록 또는 1위를 가린 사진) + 보기. 버튼은 그리지 않음(그림은 눌리지 않으니까).
 // 아래쪽(약 1600~1880)은 인스타 링크 스티커 붙일 자리로 비워 둠.
+import { t } from "../../lib/i18n.js";
+
 const W = 1080, H = 1920, X = 100, CW = W - X * 2;
 const C = { black: "#101010", green: "#18D85F", blue: "#1393FD", red: "#FB2E46", pink: "#EA69FF", white: "#ffffff", muted: "#9a9a9a", line: "#333333", paperMuted: "#6b6b6b" };
 const PLATFORM = { Spotify: C.green, "Apple Music": C.red, Melon: C.green, "YouTube Music": C.red };
@@ -33,11 +35,14 @@ function fitText(g, text, x, y, maxW, font, size, min = 24) {
   g.fillText(text, x, y);
 }
 
-export async function makeStoryImage(quiz) {
+export async function makeStoryImage(quiz, lang = "ko") {
   const c = quiz.clues;
-  const who = quiz.nickname ? `@${quiz.nickname}의` : "이 리스너의";
+  const who = quiz.nickname ? t(lang, "img_who_nick", { nick: quiz.nickname }) : t(lang, "img_who_anon");
+  // 질문 한 줄: *강조* 부분에 초록 칸 (예: 2026년 [1위] 아티스트는?)
+  const [q1, q2 = "", q3 = ""] = t(lang, "img_q").split("*");
+  const artistsLabel = t(lang, "img_artists");
   const names = [...c.artists.map((a) => a.name), ...quiz.options.map((o) => o.name)].join("");
-  const ko = `${who} 2026년 1위 아티스트는? 링크 눌러서 정답 맞히기 최애 아티스트`;
+  const ko = `${who} ${q1}${q2}${q3} ${artistsLabel}`;
   await Promise.all([
     document.fonts.load(F.head(100), "GUESS MY NO.1. LAB CHASM 0123456789?ABCD"),
     document.fonts.load(F.ko(800, 50), ko),
@@ -99,7 +104,6 @@ export async function makeStoryImage(quiz) {
   g.fillStyle = C.black;
   fitText(g, who, X + 50, py + 368, CW - 100, (s) => F.ko(800, s), 62);
   g.font = F.ko(800, 62);
-  const q1 = "2026년 ", q2 = "1위", q3 = " 아티스트는?";
   let qx = X + 50;
   const qy = py + 450;
   g.fillText(q1, qx, qy);
@@ -112,7 +116,7 @@ export async function makeStoryImage(quiz) {
   g.fillText(q3, qx + w2, qy);
 
   if (photo) drawPhoto(g, photo, quiz.options, py + ph + 50);
-  else drawList(g, c, quiz.options, py + ph + 70);
+  else drawList(g, c, quiz.options, py + ph + 70, artistsLabel);
 
   // 맨 아래 띠
   g.fillStyle = C.muted;
@@ -125,7 +129,7 @@ export async function makeStoryImage(quiz) {
 }
 
 // 글자 문제: 2~5위 목록 + 보기 2x2
-function drawList(g, c, options, y0) {
+function drawList(g, c, options, y0, artistsLabel) {
   // A. 최애 아티스트
   let y = y0;
   g.fillStyle = C.green;
@@ -133,7 +137,7 @@ function drawList(g, c, options, y0) {
   g.fillText("A.", X, y);
   g.fillStyle = C.white;
   g.font = F.ko(800, 40);
-  g.fillText("최애 아티스트", X + 52, y);
+  g.fillText(artistsLabel, X + 52, y);
   y += 28;
   const rows = [{ rank: 1, name: "? ? ?" }, ...c.artists].slice(0, 5);
   const rh = 92;
@@ -227,19 +231,18 @@ function drawPhoto(g, img, options, top) {
 
 // 스토리 올리기 한 번에: 퀴즈 링크를 먼저 복사(링크 스티커용) → 이미지 만들기 → 공유창 또는 저장
 // 복사는 버튼을 누른 그 순간에 해야 브라우저가 허락해서 맨 앞에서 시작함
-export async function postStory(quiz, quizUrl) {
+export async function postStory(quiz, quizUrl, lang = "ko") {
   const copied = navigator.clipboard?.writeText(quizUrl).then(() => true, () => false) ?? Promise.resolve(false);
-  const blob = await makeStoryImage(quiz);
+  const blob = await makeStoryImage(quiz, lang);
   const result = await shareOrDownload(blob, "guess-my-no1.png", quizUrl);
   return { result, copied: await copied };
 }
 
 // 스토리 올린 뒤 보여줄 안내 (링크 스티커를 꼭 붙이게)
-export function storyNote({ result, copied }) {
+export function storyNote({ result, copied }, lang = "ko") {
   if (result === "cancelled") return "";
-  const sticker = copied ? "'링크' 스티커를 누르고 붙여넣기 하세요. 퀴즈 링크는 복사해 뒀어요!" : "'링크' 스티커로 퀴즈 링크를 붙여주세요.";
-  if (result === "downloaded") return `이미지를 저장했어요. 인스타 스토리에 올린 뒤 ${sticker}`;
-  return `인스타 스토리에서 ${sticker}`;
+  const sticker = t(lang, copied ? "st_sticker_copied" : "st_sticker");
+  return t(lang, result === "downloaded" ? "st_downloaded" : "st_shared", { sticker });
 }
 
 export async function shareOrDownload(blob, filename, url) {

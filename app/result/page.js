@@ -5,22 +5,24 @@ import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
 import { track } from "@/lib/track";
+import { useT, Rich } from "../_components/Lang";
 import FollowCard from "../_components/FollowCard";
 
 export default function Result() {
   const [me, setMe] = useState(undefined);
+  const { t } = useT();
   useEffect(() => {
     api("/api/me").then((r)=>{setMe(r.data.player||null);if(r.ok&&r.data.player?.firstGame?.done)track("result_view",{mode:"first"})});
   }, []);
-  if (me === undefined) return <><Top /><main className="page"><p className="muted">불러오는 중…</p></main></>;
+  if (me === undefined) return <><Top /><main className="page"><p className="muted">{t("loading")}</p></main></>;
   const fg = me?.firstGame;
   if (!fg?.done) {
     return (
       <>
         <Top />
         <main className="page">
-          <h2>아직 첫 게임을 마치지 않았어요</h2>
-          <Link className="btn" href={me?.myQuiz ? "/play" : "/upload"}>게임하러 가기</Link>
+          <h2>{t("rs_not_done")}</h2>
+          <Link className="btn" href={me?.myQuiz ? "/play" : "/upload"}>{t("rs_go")}</Link>
         </main>
       </>
     );
@@ -34,31 +36,31 @@ export default function Result() {
     <>
       <Top right="STEP 03 / 03" />
       <main className="page">
-        <Hero label={more ? "03. RESULT · 누적" : "03. RESULT · 첫 게임"} art="bulb">
+        <Hero label={t(more ? "rs_label_more" : "rs_label")} art="bulb">
           <div className="big-score">{shown.correct}<small> / {shown.total}</small></div>
-          <p style={{ fontWeight: 800, marginTop: 6 }}>{more ? "지금까지 푼 문제 정답" : "문제 정답"}</p>
+          <p style={{ fontWeight: 800, marginTop: 6 }}>{t(more ? "rs_correct_more" : "rs_correct")}</p>
         </Hero>
         <p className="lead" style={{ fontSize: 21, lineHeight: 1.35 }}>
           {top != null
-            ? <>당신의 음악 취향 추리력은 참여자 중 <em className="hl">상위 {top}%</em>입니다.</>
-            : message(shown.correct, shown.total)}
+            ? <Rich text={t("rs_top", { p: top })} emClass="hl" />
+            : t(message(shown.correct, shown.total))}
         </p>
 
         {/* 순위만 크게. 점수 계산 설명은 접어 둠 */}
         {rk && (
           <div className="card paper stack" style={{ paddingBottom: 14 }}>
-            <div className="section-title"><span className="n">RANK.</span><b>지금 내 순위</b></div>
-            <div className="big-score" style={{ fontSize: 56 }}>{rk.rank}위<small> / {rk.count}명</small></div>
+            <div className="section-title"><span className="n">RANK.</span><b>{t("rs_rank_title")}</b></div>
+            <div className="big-score" style={{ fontSize: 56 }}>{t("rs_rank", { rank: rk.rank })}<small>{t("rs_of", { n: rk.count })}</small></div>
             <details>
-              <summary className="muted small" style={{ cursor: "pointer" }}>점수 자세히 보기</summary>
+              <summary className="muted small" style={{ cursor: "pointer" }}>{t("rs_details")}</summary>
               <div className="stats" style={{ marginTop: 10 }}>
-                {rk.topPercent != null && <div className="stat"><span className="muted small">상위</span><b>{rk.topPercent}%</b></div>}
-                <div className="stat"><span className="muted small">누적 정답</span><b>{rk.correct} / {rk.answered}</b></div>
-                <div className="stat"><span className="muted small">랭킹 점수</span><b>{rk.score}</b></div>
-                {rk.average != null && <div className="stat"><span className="muted small">전체 평균 정답률</span><b>{rk.average}%</b></div>}
+                {rk.topPercent != null && <div className="stat"><span className="muted small">{t("rs_top_label")}</span><b>{rk.topPercent}%</b></div>}
+                <div className="stat"><span className="muted small">{t("rs_total_correct")}</span><b>{rk.correct} / {rk.answered}</b></div>
+                <div className="stat"><span className="muted small">{t("rs_score")}</span><b>{rk.score}</b></div>
+                {rk.average != null && <div className="stat"><span className="muted small">{t("rs_avg")}</span><b>{rk.average}%</b></div>}
               </div>
               <p className="muted small" style={{ marginTop: 8 }}>
-                랭킹 점수는 누적 정답 수와 정답률을 곱해 계산해요.
+                {t("rs_score_note")}
               </p>
             </details>
           </div>
@@ -66,8 +68,8 @@ export default function Result() {
 
         <div className="spacer" />
         {/* 퍼지려면 공유가 1순위. 스토리 이미지·카톡 등 공유는 내 퀴즈 화면(/me)에 모아 둠 */}
-        {me.myQuiz && <Link className="btn" href="/me">내 퀴즈 결과 보고 공유하기</Link>}
-        <Link className={me.myQuiz ? "btn ghost" : "btn"} href="/play">문제 더 풀고 랭킹 올리기</Link>
+        {me.myQuiz && <Link className="btn" href="/me">{t("rs_to_me")}</Link>}
+        <Link className={me.myQuiz ? "btn ghost" : "btn"} href="/play">{t("rs_more")}</Link>
         <FollowCard from="result" />
       </main>
     </>
@@ -76,7 +78,7 @@ export default function Result() {
 
 function message(c, t) {
   const r = t ? c / t : 0;
-  if (r >= 0.8) return "취향 읽는 귀가 남다르네요!";
-  if (r >= 0.5) return "꽤 잘 맞혔어요. 조금만 더 하면 상위권!";
-  return "남의 취향은 역시 어렵죠. 더 풀면서 감을 잡아봐요!";
+  if (r >= 0.8) return "rs_msg_hi";
+  if (r >= 0.5) return "rs_msg_mid";
+  return "rs_msg_lo";
 }
