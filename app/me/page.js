@@ -108,7 +108,7 @@ export default function Me() {
             url={quizUrl}
             title={q.nickname || me.nickname ? `@${q.nickname || me.nickname} 님의 올해 1위 아티스트 맞혀봐!` : "내 올해 1위 아티스트 맞혀봐!"}
             description="1위가 가려진 연말 결산을 보고 맞혀보세요"
-            imageUrl={`${origin}/q/${q.id}/opengraph-image.png`}
+            imageUrl={`${origin}/brand/shared-quiz.png`}
           />
           {!q.playable && (
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>

@@ -29,6 +29,7 @@ if (out) {
 } else {
   await save(home, path.join(app, "opengraph-image.png"));
   await save(quiz, path.join(app, "q/[id]/opengraph-image.png"));
+  await save(quiz, path.join(here, "../../public/brand/shared-quiz.png"));
   await sharp(icon).resize(180, 180).png().toFile(path.join(app, "apple-icon.png"));
   await sharp(icon).resize(192, 192).png().toFile(path.join(app, "icon.png"));
   await sharp(icon).resize(48, 48).png().toFile(path.join(here, "favicon-48.png")); // favicon.ico 원본 → python PIL 로 16·32·48 ico 변환 후 지움
