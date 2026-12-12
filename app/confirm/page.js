@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
+import { track, analyticsId } from "@/lib/track";
+import { editSummary } from "@/lib/analytics";
 import { sameArtist } from "@/lib/names";
 import { getImageDraft } from "@/lib/imageDraft";
 import MaskedPreview from "../_components/MaskedPreview";
@@ -45,6 +47,7 @@ export default function Confirm() {
   const [usePhoto, setUsePhoto] = useState(true);
   const [needAgree, setNeedAgree] = useState(false);
   const agreeRef = useRef(null);
+  const originalDraft=useRef(null);
 
   useEffect(() => {
     // sessionStorage 는 브라우저에서만 읽을 수 있어서 마운트 후 불러옴
@@ -52,7 +55,7 @@ export default function Confirm() {
       const raw = sessionStorage.getItem("wg_draft");
       if (!raw) return router.replace("/upload");
       const d = JSON.parse(raw);
-      setW(fromDraft(d));
+      const initial=fromDraft(d);originalDraft.current=initial;setW(initial);
       const img = d.from === "ai" ? getImageDraft() : null;
       setImage(img?.platform === d.platform ? img : null);
     });
@@ -77,15 +80,17 @@ export default function Confirm() {
 
   async function submit() {
     setError("");
+    const fields={platform:w.platform,input_mode:w.from,attempt_id:analyticsId()};track("quiz_submit",fields);
     // 필수 동의가 없으면 버튼은 눌리되, 이유를 알려주고 체크할 곳으로 이동
     if (!agree.required) {
+      track("quiz_create_result",{...fields,result:"failed",reason:"required_consent"});
       setNeedAgree(true);
       setError("필수 동의에 체크해 주세요.");
       agreeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     const wrapped = toWrapped();
-    if (wrapped.artists.length < 3) return setError("1~3위 아티스트는 꼭 입력해 주세요.");
+    if (wrapped.artists.length < 3) {track("quiz_create_result",{...fields,result:"failed",reason:"missing_artists"});return setError("1~3위 아티스트는 꼭 입력해 주세요.");}
     setBusy(true);
     const r = await api("/api/quiz", {
       method: "POST",
@@ -96,6 +101,8 @@ export default function Confirm() {
       },
     });
     setBusy(false);
+    track("quiz_create_result",{...fields,quiz_id:r.data.quizId,result:r.ok?"ok":r.status===409?"existing":"failed",status:r.status});
+    if(r.ok&&w.from==="ai"&&originalDraft.current)track("confirm_edit_summary",{...fields,...editSummary(originalDraft.current,w)});
     if (r.ok || r.status === 409) {
       sessionStorage.removeItem("wg_draft");
       router.push("/play");

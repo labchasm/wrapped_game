@@ -6,6 +6,7 @@ import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import QuizCard from "../_components/QuizCard";
 import { track } from "@/lib/track";
+import { quizFormat } from "@/lib/analytics";
 import { api } from "@/lib/client";
 import ShareRow from "../_components/ShareRow";
 import { preloadKakao } from "../_components/kakao";
@@ -18,7 +19,7 @@ export default function Me() {
   const [ownerNote, setOwnerNote] = useState("");
   const [switching, setSwitching] = useState(false);
   useEffect(() => {
-    api("/api/me").then((r) => setMe(r.data.player || null));
+    api("/api/me").then((r)=>{setMe(r.data.player||null);const q=r.data.player?.myQuiz;if(r.ok&&q)track("my_quiz_view",{quiz_id:q.id,format:quizFormat(q),response_count:q.distribution?.total||0})});
     preloadKakao();
   }, []);
 
@@ -49,7 +50,7 @@ export default function Me() {
     setSwitching(true);
     const r = await api("/api/me", { method: "PATCH", body: { photo } });
     setSwitching(false);
-    if (r.ok) setMe(r.data.player);
+    if(r.ok){setMe(r.data.player);track("quiz_format_change",{quiz_id:q.id,previous:quizFormat(q),current:quizFormat(r.data.player?.myQuiz)})}
     setNote("");
   };
   const del = async () => {
@@ -100,7 +101,7 @@ export default function Me() {
           <p className="muted small">친구들이 내 올해 1위 아티스트를 맞혀볼 수 있게 퀴즈 링크를 보내요.</p>
           {/* 친구에게 보이는 모습을 공유 전에 확인. 펼치면 검은 바탕 안에 퀴즈 카드 */}
           <details className="quiz-peek">
-            <summary>친구에게 보이는 내 퀴즈 미리보기</summary>
+            <summary onClick={e=>{if(!e.currentTarget.parentElement.open)track("quiz_preview_open",{quiz_id:q.id,format:quizFormat(q)})}}>친구에게 보이는 내 퀴즈 미리보기</summary>
             <div className="quiz-peek-body"><QuizCard quiz={q} /></div>
           </details>
           <ShareRow

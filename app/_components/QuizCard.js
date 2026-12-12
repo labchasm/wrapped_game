@@ -2,10 +2,12 @@
 // 1위를 가린 단서 카드. reveal 에 정답 이름을 주면 ??? 자리에 보여줌
 import { useState } from "react";
 import { fmt } from "@/lib/client";
+import { track } from "@/lib/track";
+import { questionProps } from "@/lib/analytics";
 
 const PLATFORM_TAG = { Spotify: "green", "Apple Music": "red", Melon: "green" };
 
-export default function QuizCard({ quiz, reveal }) {
+export default function QuizCard({ quiz, reveal, analyticsMode="preview" }) {
   const c = quiz.clues;
   const who = quiz.nickname ? `@${quiz.nickname} 님이` : "이 리스너가";
   const [zoom, setZoom] = useState(false);
@@ -20,7 +22,7 @@ export default function QuizCard({ quiz, reveal }) {
         // 원본 결산 사진 (1위는 서버에서 이미 가려서 저장됨)
         // 사진은 조금 낮게 보여줘서 아래 보기가 첫 화면에 걸쳐 보이게. 눌러서 크게 보기
         <>
-          <img className="quiz-img fit" src={c.image.url} width={c.image.width} height={c.image.height} alt="1위를 가린 결산 화면" onClick={() => setZoom(true)} />
+          <img className="quiz-img fit" src={c.image.url} width={c.image.width} height={c.image.height} alt="1위를 가린 결산 화면" onClick={() => {track("image_zoom",questionProps(quiz,analyticsMode));setZoom(true)}} />
           <p className="img-hint">사진을 누르면 확대해서 볼 수 있어요. 아래에서 정답을 골라주세요.</p>
           {zoom && (
             <div className="zoom" onClick={() => setZoom(false)} role="dialog" aria-label="결산 사진 크게 보기">

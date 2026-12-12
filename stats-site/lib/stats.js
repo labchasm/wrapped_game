@@ -2,13 +2,13 @@
 // 게임 DB 테이블을 통째로 읽어 여기서 셉니다. 참여자가 수만 명이 되면 DB 집계(SQL 함수)로 바꾸는 게 좋음
 // 빼는 것: 배포 확인용 기록(path '/deploy-check'), 랩캐즘 멤버
 import { select } from "./db.js";
+import { channelOf, excludeInternal, buildAnalytics } from "./analytics-v2.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KST = 9 * 60 * 60 * 1000;
 export const kstDate = (iso) => new Date(new Date(iso).getTime() + KST).toISOString().slice(0, 10);
 
 const COUNTRY = { KR: "한국", JP: "일본", US: "미국", CN: "중국", TW: "대만", HK: "홍콩", SG: "싱가포르", CA: "캐나다", AU: "호주", GB: "영국", DE: "독일", FR: "프랑스", VN: "베트남", TH: "태국" };
-const skipPath = (p) => p === "/deploy-check";
 const pct = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : null);
 const uniq = (rows, key = "visitor") => new Set(rows.map((r) => r[key]).filter(Boolean));
 const top = (map, n = 10) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
@@ -48,7 +48,7 @@ const REPORT_REASON = { answer_visible: "정답 보임", misread: "잘못 읽음
 const IMAGE_STATE = { reports: "글자형 (신고로 자동)", owner: "글자형 (주인이 바꿈)" };
 
 export async function computeStats({ days = 14 } = {}) {
-  const [rawEvents, players, quizzes, answers, games, submissions] = await Promise.all([
+  const [rawEvents, players, quizzes, rawAnswers, games, submissions] = await Promise.all([
     select("events", {}, "visitor,player_id,name,path,props,created_at"),
     select("players", {}, "id,is_member"),
     select("quizzes", {}, QUIZ_COLUMNS),
@@ -57,8 +57,9 @@ export async function computeStats({ days = 14 } = {}) {
     select("submissions", {}, "id,consent_content,raw,is_member"),
   ]);
 
-  const member = new Set(players.filter((p) => p.is_member).map((p) => p.id));
-  const events = rawEvents.filter((e) => !skipPath(e.path)).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+  const {member,events:filtered}=excludeInternal(rawEvents,players,quizzes);
+  const events=filtered.sort((a,b)=>a.created_at.localeCompare(b.created_at));
+  const answers=rawAnswers.filter(a=>!member.has(a.player_id));
   const byName = (n) => events.filter((e) => e.name === n);
   const visits = byName("visit");
   const userQuizzes = quizzes.filter((q) => !q.is_member && !member.has(q.player_id));
@@ -138,13 +139,13 @@ export async function computeStats({ days = 14 } = {}) {
   const srcAll = new Map();
   const srcMade = new Map();
   for (const e of first.values()) {
-    const s = source(e.props);
+    const s = channelOf(e.props).label;
     bump(srcAll, s);
     if (visitorMade(e.visitor)) bump(srcMade, s);
   }
-  const sources = top(srcAll, 12).map((r) => ({ ...r, made: srcMade.get(r.name) || 0 }));
+  const sources = top(srcAll, srcAll.size).map((r) => ({ ...r, made: srcMade.get(r.name) || 0 }));
   const firstPage = new Map();
-  for (const e of first.values()) bump(firstPage, (e.path || "").startsWith("/q/") ? "친구 퀴즈 링크 (/q)" : e.path === "/" ? "홈" : e.path || "?");
+  for (const e of first.values()) bump(firstPage, (e.path || "").startsWith("/q/") ? "친구 퀴즈 링크 (/q)" : e.path === "/" ? "홈" : e.path?.startsWith("/r/") ? "이어보기 링크" : e.path || "?");
   const landing = top(firstPage, 8);
 
   // ---------- 사진 인식 ----------
@@ -280,6 +281,7 @@ export async function computeStats({ days = 14 } = {}) {
   }
 
   return {
+    analytics: buildAnalytics({events,first,visitorMade,quizzes:userQuizzes}),
     updatedAt: new Date().toISOString(),
     summary,
     daily,

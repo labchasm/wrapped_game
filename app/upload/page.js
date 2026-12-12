@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Top from "../_components/Top";
-import { track } from "@/lib/track";
+import { analyticsId, track } from "@/lib/track";
 import { api } from "@/lib/client";
 import { blobToDataUrl, setImageDraft } from "@/lib/imageDraft";
 
@@ -48,11 +48,11 @@ export default function Upload() {
     setError("");
     if (preview) URL.revokeObjectURL(preview);
     setPreview(f ? URL.createObjectURL(f) : "");
-    if (f) track("upload_pick", { platform });
+    if (f) track("upload_pick", { platform, is_replacement: !!file });
   };
 
   const goManual = () => {
-    track("manual_input", { platform });
+    track("manual_input", { platform, from: error ? "extract_fail" : "direct" });
     sessionStorage.setItem("wg_draft", JSON.stringify({ platform, from: "manual" }));
     setImageDraft(null);
     router.push("/confirm");
@@ -62,12 +62,14 @@ export default function Upload() {
     if (!file) return;
     setBusy(true);
     setError("");
+    const attempt_id = analyticsId(), started = performance.now();
+    track("extract_start", { platform, attempt_id });
     const form = new FormData();
     const img = await shrink(file);
     form.append("image", img);
     const r = await api("/api/extract", { method: "POST", form });
     setBusy(false);
-    track(r.ok ? "extract_ok" : "extract_fail", { platform, status: r.status });
+    track(r.ok ? "extract_ok" : "extract_fail", { platform, attempt_id, status: r.status, duration_ms: performance.now()-started, ...(!r.ok ? { reason: r.status===503?"unavailable":r.status===400?"invalid_input":"http_error" } : {}) });
     if (r.ok) {
       sessionStorage.setItem("wg_draft", JSON.stringify({ ...r.data.data, extracted: r.data.extracted, from: "ai" }));
       // 원본 사진 문제용: 서버가 쓸 수 있다고 한 이미지만 들고 감
@@ -88,7 +90,7 @@ export default function Upload() {
         <p className="muted small" style={{ marginTop: -6 }}>이용하는 음악 앱의 결산 이미지를 올려주세요!</p>
         <div className="tabs">
           {Object.keys(GUIDE).map((p) => (
-            <button key={p} className={p === platform ? "on" : ""} onClick={() => setPlatform(p)}>{p}</button>
+            <button key={p} className={p === platform ? "on" : ""} onClick={() => {if(p!==platform)track("platform_select",{platform:p,from:"upload"});setPlatform(p)}}>{p}</button>
           ))}
         </div>
         <div className="card paper up-example">

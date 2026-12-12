@@ -8,6 +8,8 @@ import QuizCard from "../_components/QuizCard";
 import Options from "../_components/Options";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
+import { questionProps } from "@/lib/analytics";
+import { track, analyticsId } from "@/lib/track";
 
 export default function Play() {
   const router = useRouter();
@@ -17,6 +19,7 @@ export default function Play() {
   const [loadingNext, setLoadingNext] = useState(false);
   const [error, setError] = useState("");
   const shownAt = useRef(0);
+  const exposure=useRef(null);
   const prefetched = useRef(null); // 정답을 보는 동안 미리 받아둔 다음 문제
   const nextRef = useRef(null); // 답한 뒤 "다음 문제" 버튼까지 내려주기
 
@@ -30,8 +33,9 @@ export default function Play() {
     setPicked(null);
     setError("");
     if (r.status === 401) return router.replace("/upload");
-    if (!r.ok) return setError(r.data.error || "문제를 불러오지 못했어요.");
+    if (!r.ok) {track("question_error",{mode:"unknown",status:r.status,reason:"http_error"});return setError(r.data.error || "문제를 불러오지 못했어요.");}
     setQ(r.data);
+    exposure.current=analyticsId();if(r.data.mode==="empty")track("question_empty",{mode:r.data.firstDone?"extra":"first"});else track("question_view",{...questionProps(r.data.quiz,r.data.mode,r.data.index),attempt_id:exposure.current});
     shownAt.current = performance.now();
     window.scrollTo(0, 0);
   }, [router]);
@@ -50,9 +54,11 @@ export default function Play() {
     });
     if (!r.ok) {
       setPicked(null);
+      track("question_error",{...questionProps(q.quiz,q.mode,q.index),status:r.status,reason:"http_error"});
       return setError(r.data.error || "답을 저장하지 못했어요.");
     }
     setResult(r.data);
+    if(!r.data.duplicate)track("question_answer",{...questionProps(q.quiz,q.mode,q.index),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:q.quiz.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current});
     // 결과가 그려진 다음, 다음 문제 버튼이 화면 아래에 오도록 내려줌
     setTimeout(() => nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
     if (!r.data.firstGameFinished) {
@@ -94,7 +100,7 @@ export default function Play() {
             {Array.from({ length: q.total }, (_, i) => <i key={i} className={i < q.index - (result ? 0 : 1) ? "on" : ""} />)}
           </div>
         )}
-        <QuizCard quiz={q.quiz} reveal={answer} />
+        <QuizCard quiz={q.quiz} reveal={answer} analyticsMode={q.mode} />
         {result && (
           <div className="stack" style={{ gap: 4 }}>
             <p className={`verdict ${result.correct ? "good" : "bad"}`}>{result.correct ? "Correct!" : "Wrong!"}</p>

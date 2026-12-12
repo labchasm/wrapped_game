@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import Top from "../_components/Top";
 import Hero from "../_components/Hero";
 import { api } from "@/lib/client";
+import { track } from "@/lib/track";
 import FollowCard from "../_components/FollowCard";
 
 export default function Result() {
   const [me, setMe] = useState(undefined);
   useEffect(() => {
-    api("/api/me").then((r) => setMe(r.data.player || null));
+    api("/api/me").then((r)=>{setMe(r.data.player||null);if(r.ok&&r.data.player?.firstGame?.done)track("result_view",{mode:"first"})});
   }, []);
   if (me === undefined) return <><Top /><main className="page"><p className="muted">불러오는 중…</p></main></>;
   const fg = me?.firstGame;

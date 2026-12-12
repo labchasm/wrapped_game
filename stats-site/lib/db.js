@@ -12,7 +12,7 @@ export async function select(table, _filters = {}, columns = "*") {
     const out = [];
     const PAGE = 1000; // Supabase 는 한 번에 최대 1000행
     for (let from = 0; ; from += PAGE) {
-      const { data, error } = await supa().from(table).select(columns).range(from, from + PAGE - 1);
+      const { data, error } = await supa().from(table).select(columns).order(table === "first_games" ? "player_id" : "id", { ascending: true }).range(from, from + PAGE - 1);
       if (error) throw new Error(`select ${table}: ${error.message}`);
       out.push(...data);
       if (data.length < PAGE) return out;

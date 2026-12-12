@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Top from "../../_components/Top";
 import { api } from "@/lib/client";
+import { track } from "@/lib/track";
 
 export default function Restore({ secret }) {
   const router = useRouter();
   const [error, setError] = useState("");
   useEffect(() => {
     api("/api/restore", { method: "POST", body: { secret } }).then((r) => {
+      track("restore_result",{result:r.ok?"ok":"failed",status:r.status});
       if (r.ok) router.replace("/me");
       else setError(r.data.error || "기록을 찾지 못했어요.");
     });
