@@ -26,18 +26,22 @@ export default function Result() {
     );
   }
   const rk = me.ranking;
+  // 첫 게임 뒤 문제를 더 풀었으면 맨 위 점수·상위 %도 지금 기록(누적)으로 보여 줌
+  const more = !!rk && rk.answered > fg.total;
+  const shown = more ? { correct: rk.correct, total: rk.answered } : fg;
+  const top = rk?.topPercent ?? fg.topPercent;
   return (
     <>
       <Top right="STEP 03 / 03" />
       <main className="page">
-        <Hero label="03. RESULT · 첫 게임" art="bulb">
-          <div className="big-score">{fg.correct}<small> / {fg.total}</small></div>
-          <p style={{ fontWeight: 800, marginTop: 6 }}>문제 정답</p>
+        <Hero label={more ? "03. RESULT · 누적" : "03. RESULT · 첫 게임"} art="bulb">
+          <div className="big-score">{shown.correct}<small> / {shown.total}</small></div>
+          <p style={{ fontWeight: 800, marginTop: 6 }}>{more ? "지금까지 푼 문제 정답" : "문제 정답"}</p>
         </Hero>
         <p className="lead" style={{ fontSize: 21, lineHeight: 1.35 }}>
-          {fg.topPercent != null
-            ? <>당신의 음악 취향 추리력은 랩캐즘 참여자 중 <em className="hl">상위 {fg.topPercent}%</em>입니다.</>
-            : message(fg.correct, fg.total)}
+          {top != null
+            ? <>당신의 음악 취향 추리력은 랩캐즘 참여자 중 <em className="hl">상위 {top}%</em>입니다.</>
+            : message(shown.correct, shown.total)}
         </p>
 
         {/* 순위만 크게. 점수 계산 설명은 접어 둠 */}

@@ -88,8 +88,10 @@ test("격리된 가상 데이터: 결산 생성 → 첫 게임 → 결과 → �
     await game.submitAnswer(me.player, { quizId: next.quiz.id, optionId: extra.id, route: "game" });
     const dup = await game.submitAnswer(me.player, { quizId: next.quiz.id, optionId: extra.id, route: "game" });
     assert.equal(dup.duplicate, true);
-    await game.leaderboard({ fresh: true });
-    assert.equal((await game.playerSummary(me.player)).ranking.answered, 6);
+    // 랭킹 캐시를 새로 읽지 않아도 더 푼 문제가 바로 반영돼야 함 (결과 화면 점수·상위 %)
+    const after = (await game.playerSummary(me.player)).ranking;
+    assert.equal(after.answered, 6);
+    assert.equal(after.correct, 5);
     const own = await game.submitAnswer(me.player, { quizId: me.q.id, optionId: me.opts[0].id, route: "game" });
     assert.equal(own.status, 400);
     const two = await create(101);
