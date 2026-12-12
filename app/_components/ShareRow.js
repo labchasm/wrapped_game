@@ -2,7 +2,7 @@
 // 내 퀴즈 화면(/me) "내 퀴즈 공유하기" 동그란 아이콘 줄 (인스타 스토리 · 카카오톡 · X · 스레드 · 링크 복사)
 // 보내는 건 랭킹이 아니라 내 퀴즈 링크(/q/퀴즈id)
 import { useEffect, useState } from "react";
-import { track, analyticsId } from "@/lib/track";
+import { track, analyticsId, analyticsNow } from "@/lib/track";
 import { quizFormat } from "@/lib/analytics";
 import { tagShareUrl, shareIntentUrl } from "@/lib/share";
 import { shareKakao, kakaoNote } from "./kakao";
@@ -69,12 +69,12 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
   const tagged = (src, medium = "share") => tagShareUrl(url, src, medium);
   const go = async (to) => {
     if(to==="story"&&busy)return;
-    const fields={to,from,quiz_id:quiz.id,format:quizFormat(quiz),attempt_id:analyticsId()};const started=performance.now();track("share_attempt",fields);
+    const fields={to,from,quiz_id:quiz.id,format:quizFormat(quiz),attempt_id:analyticsId()};const started=analyticsNow();track("share_attempt",fields);
     let result = "opened";
     if (to === "story") {
       setBusy(true);
       setNote("스토리 이미지 만드는 중…");
-      try{const r=await postStory(quiz,tagged("story"));track("story_make",{...fields,result:String(r.result||""),copied:!!r.copied,duration_ms:performance.now()-started});setNote(storyNote(r))}catch{track("story_make",{...fields,result:"failed",duration_ms:performance.now()-started});setNote("스토리 이미지를 만들지 못했어요. 다시 시도해 주세요.")}finally{setBusy(false)}
+      try{const r=await postStory(quiz,tagged("story"));track("story_make",{...fields,result:String(r.result||""),copied:!!r.copied,duration_ms:analyticsNow()-started});setNote(storyNote(r))}catch{track("story_make",{...fields,result:"failed",duration_ms:analyticsNow()-started});setNote("스토리 이미지를 만들지 못했어요. 다시 시도해 주세요.")}finally{setBusy(false)}
       return;
     }
     if (to === "link") {
@@ -91,7 +91,7 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
       window.open(href, "_blank", "noopener");
       setNote("");
     }
-    track("share_click", {...fields,result,duration_ms:performance.now()-started});
+    track("share_click", {...fields,result,duration_ms:analyticsNow()-started});
   };
   return (
     <div className="share-row">
