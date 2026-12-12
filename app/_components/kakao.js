@@ -2,7 +2,7 @@
 // - 카카오 JavaScript 키(NEXT_PUBLIC_KAKAO_JS_KEY)가 있으면: 카카오 공식 공유 → 카톡이 바로 열리고 "퀴즈 풀러 가기" 버튼 달린 카드로 감
 // - 키가 없거나 SDK를 못 불러오면: 폰 공유창(거기서 카카오톡 고르기) → 공유창도 없으면 링크 복사
 // 키는 Kakao Developers 앱의 "JavaScript 키" (브라우저에 보여도 되는 키. 등록한 도메인에서만 동작)
-import { shareText } from "@/lib/share";
+import { shareText } from "../../lib/share.js";
 
 const KEY = process.env.NEXT_PUBLIC_KAKAO_JS_KEY || "";
 const SDK = "https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js";
@@ -52,7 +52,8 @@ export async function shareKakao({ url, title, description, imageUrl }) {
   }
   if (navigator.share) {
     try {
-      await navigator.share({ title, text: title, url });
+      // 공유 대상 앱이 text와 url 사이에 별도 줄바꿈을 넣지 않도록 한 문자열로 전달한다.
+      await navigator.share({ text: shareText(url, title) });
       return "shared";
     } catch (e) {
       if (e?.name === "AbortError") return "cancelled";
