@@ -124,7 +124,7 @@ export default function Me() {
 
         {q.hasImage && (
           <div className="card stack">
-            <div className="section-title"><span className="n">PHOTO.</span><b>{q.imageOff ? "지금은 글자 단서로 나가요" : "지금은 결산 사진으로 나가요"}</b></div>
+            <div className="section-title"><span className="n">PHOTO.</span><b>{q.imageOff ? "지금은 글자로 출제돼요" : "지금은 사진으로 출제돼요"}</b></div>
             {q.imageOff === "reports" && <p className="small" style={{ fontWeight: 700 }}>사진에서 1위가 보인다는 신고가 있어서 글자 단서로 바꿔 뒀어요.</p>}
             <p className="muted small">
               {q.imageOff
@@ -134,7 +134,7 @@ export default function Me() {
             <button className="btn ghost small" disabled={switching} onClick={() => setPhoto(!!q.imageOff)}>
               {switching ? "바꾸는 중…" : q.imageOff ? "다시 사진으로 내기" : "사진 대신 글자로 내기"}
             </button>
-            <p className="muted small">바뀐 모습은 아래 ‘다른 사람에게 보이는 내 퀴즈 미리보기’에서 볼 수 있어요. 스토리 이미지는 새로 만들어야 바뀌어요.</p>
+            <p className="muted small">바뀐 퀴즈는 위의 미리보기에서 확인할 수 있어요. 스토리 이미지는 새로 만들면 반영돼요.</p>
           </div>
         )}
 
