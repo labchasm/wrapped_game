@@ -2,12 +2,11 @@
 // 랩캐즘 팀 성과 대시보드. 비밀번호(STATS_KEY)는 이 브라우저에만 저장
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./stats.css";
+import ReportPanel from "./ReportPanel";
 
 const KEY = "wg_stats_key";
 const fmt = (n) => (n == null ? "" : Number(n).toLocaleString("ko-KR"));
 
-// 신고된 문제 링크가 열리는 게임 사이트 주소
-const GAME_URL = "https://www.wrapped-game.com";
 
 function Top() {
   return (
@@ -110,17 +109,18 @@ export default function Dashboard() {
           <button type="submit" disabled={loading}>적용</button>
         </form>}
         {error && <p className="error">{error}</p>}
-        {!data ? <p className="muted">불러오는 중…</p> : <Body d={data} />}
+        {!data ? <p className="muted">불러오는 중…</p> : <Body d={data} k={key} onChanged={() => refresh(key, period.range === "custom" ? { ...period, from, to } : period)} />}
         <button className="btn ghost small" onClick={() => (localStorage.removeItem(KEY), setKey(""), setData(null))}>로그아웃</button>
       </main>
     </>
   );
 }
 
-function Body({d}){
+function Body({d,k,onChanged}){
  const o=d.overview, a=o.scoped, s=o.summary, p=o.part, supply=o.supply;
  const [metric,setMetric]=useState("visitors");
  const [entry,setEntry]=useState("home");
+ const [openReport,setOpenReport]=useState(null);
  const show=n=>n==null?"-":fmt(n), percent=n=>n==null?"-":n+"%";
  const rows=[["친구 퀴즈만",p.friendOnly],["맛보기만",p.tasteOnly],["친구 + 맛보기",p.both],["일반 게임까지",p.general],["과거 유형 구분 불가",p.unknown]];
  const dailyLabels={visitors:"방문자",makers:"퀴즈 생성자",answers:"풀이 횟수",shares:"공유 행동 이용자"};
@@ -148,8 +148,9 @@ function Body({d}){
    </section>
    <Section id="reports" title="신고 및 운영 현황" hint="현재 상태 · 기간 필터와 무관">
      <div className="st-tiles"><Tile label="일반 게임 출제 가능 (이용자)" value={fmt(supply.playable)} note={"전체 이용자 퀴즈 "+fmt(supply.total)+"개"}/><Tile label="신고된 문제" value={fmt(d.reported.length)} note={"신고로 글자형 전환된 이용자 퀴즈 "+fmt(supply.autoText)+"개"}/></div>
-     <Table head={["퀴즈","신고","이유","현재 상태"]} rows={d.reported.map(r=>[<a key="a" className="st-report-link" href={GAME_URL+"/q/"+r.id} target="_blank" rel="noreferrer">{r.nickname} · {r.platform} ↗</a>,fmt(r.count)+"명",r.reasons,r.state])} empty="신고된 문제가 없어요"/>
-     <p className="muted small">동일 신고자 중복 제외. 기존 3인 신고 자동 전환 규칙 유지. 클릭하면 현재 문제를 볼 수 있어요.</p>
+     <Table head={["퀴즈","신고","이유","현재 상태"]} rows={d.reported.map(r=>[<button key="a" className={"link st-report-link"+(openReport===r.id?" on":"")} onClick={()=>setOpenReport(openReport===r.id?null:r.id)}>{r.nickname} · {r.platform}</button>,<>{fmt(r.count)+"명"}{r.fresh>0&&r.fresh<r.count?<span className="st-tag">새 {fmt(r.fresh)}</span>:r.fresh===0?<span className="st-tag dim">처리됨</span>:null}</>,r.reasons,r.state])} empty="신고된 문제가 없어요"/>
+     {openReport&&<ReportPanel key={openReport} k={k} id={openReport} canEdit={d.me?.canEdit} onClose={()=>setOpenReport(null)} onChanged={onChanged}/>}
+     <p className="muted small">같은 사람 신고는 1명으로 셈. 이름을 누르면 신고 내용을 보고 고칠 수 있어요. 고친 건 전부 기록되고 되돌릴 수 있어요. 사진 문제는 &quot;정답이 보여요&quot; 3명이면 자동으로 글자형이 돼요.</p>
      <p className="small">선택 기간 문제 처리 오류 {fmt(a.quality.errors.reduce((n,r)=>n+r.count,0))}건</p>
    </Section>
    <Section id="daily" title="일별 성과 추이" hint="일별 고유 방문·생성·공유 이용자 수 또는 전체 풀이 횟수">

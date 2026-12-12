@@ -95,6 +95,8 @@ export default function Me() {
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>
               {q.unlistedReason === "unverified"
                 ? "직접 입력한 아티스트 중 애플 뮤직에서 찾지 못한 이름이 있어서 일반 게임에는 나오지 않아요. 링크로 들어온 사람은 풀 수 있어요."
+                : q.unlistedReason === "admin"
+                ? "운영자가 확인하는 동안 일반 게임에서 잠시 뺐어요. 링크로 들어온 사람은 풀 수 있어요."
                 : q.unlistedReason === "duplicate"
                 ? "같은 결산이 이미 올라와 있어서 일반 게임에는 나오지 않아요. 링크로 들어온 사람은 풀 수 있어요."
                 : "일반 게임 출제에 동의하지 않아서, 링크로 들어온 사람만 풀 수 있어요."}
@@ -144,14 +146,17 @@ export default function Me() {
           <div className="card stack">
             <div className="section-title"><span className="n">PHOTO.</span><b>{q.imageOff ? "지금은 글자로 출제돼요" : "지금은 사진으로 출제돼요"}</b></div>
             {q.imageOff === "reports" && <p className="small" style={{ fontWeight: 700 }}>사진에서 1위가 보인다는 신고가 있어서 글자 단서로 바꿔 뒀어요.</p>}
+            {q.imageOff === "admin" && <p className="small" style={{ fontWeight: 700 }}>사진에서 1위가 보여서 운영자가 글자 단서로 바꿔 뒀어요.</p>}
             <p className="muted small">
-              {q.imageOff
+              {q.imageOff === "admin"
+                ? "결산 사진은 숨겨 뒀어요."
+                : q.imageOff
                 ? "결산 사진은 숨겨 뒀어요. 다시 사진으로 바꿀 수 있어요."
                 : "정답이 제대로 가려지지 않았다면, 사진 대신 글자로 문제를 낼 수 있어요."}
             </p>
-            <button className="btn ghost small" disabled={switching} onClick={() => setPhoto(!!q.imageOff)}>
+            {q.imageOff !== "admin" && <button className="btn ghost small" disabled={switching} onClick={() => setPhoto(!!q.imageOff)}>
               {switching ? "바꾸는 중…" : q.imageOff ? "다시 사진으로 내기" : "사진 대신 글자로 내기"}
-            </button>
+            </button>}
             <p className="muted small">바뀐 퀴즈는 위의 미리보기에서 확인할 수 있어요. 스토리 이미지는 새로 만들면 반영돼요.</p>
           </div>
         )}
@@ -209,6 +214,8 @@ export default function Me() {
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>
               {q.unlistedReason === "unverified"
                 ? "직접 입력한 아티스트 중 애플 뮤직에서 찾지 못한 이름이 있어서 일반 게임에는 나오지 않아요. 링크로 들어온 사람은 풀 수 있어요."
+                : q.unlistedReason === "admin"
+                ? "운영자가 확인하는 동안 일반 게임에서 잠시 뺐어요. 링크로 들어온 사람은 풀 수 있어요."
                 : q.unlistedReason === "duplicate"
                 ? "같은 결산이 이미 올라와 있어서 일반 게임에는 나오지 않아요. 링크로 들어온 사람은 풀 수 있어요."
                 : "일반 게임 출제에 동의하지 않아서, 링크로 들어온 사람만 풀 수 있어요."}
@@ -227,14 +234,17 @@ export default function Me() {
           <div className="card stack">
             <div className="section-title"><span className="n">PHOTO.</span><b>{q.imageOff ? "지금은 글자로 출제돼요" : "지금은 사진으로 출제돼요"}</b></div>
             {q.imageOff === "reports" && <p className="small" style={{ fontWeight: 700 }}>사진에서 1위가 보인다는 신고가 있어서 글자 단서로 바꿔 뒀어요.</p>}
+            {q.imageOff === "admin" && <p className="small" style={{ fontWeight: 700 }}>사진에서 1위가 보여서 운영자가 글자 단서로 바꿔 뒀어요.</p>}
             <p className="muted small">
-              {q.imageOff
+              {q.imageOff === "admin"
+                ? "결산 사진은 숨겨 뒀어요."
+                : q.imageOff
                 ? "결산 사진은 숨겨 뒀어요. 다시 사진으로 바꿀 수 있어요."
                 : "정답이 제대로 가려지지 않았다면, 사진 대신 글자로 문제를 낼 수 있어요."}
             </p>
-            <button className="btn ghost small" disabled={switching} onClick={() => setPhoto(!!q.imageOff)}>
+            {q.imageOff !== "admin" && <button className="btn ghost small" disabled={switching} onClick={() => setPhoto(!!q.imageOff)}>
               {switching ? "바꾸는 중…" : q.imageOff ? "다시 사진으로 내기" : "사진 대신 글자로 내기"}
-            </button>
+            </button>}
             <p className="muted small">바뀐 퀴즈는 위의 미리보기에서 확인할 수 있어요. 스토리 이미지는 새로 만들면 반영돼요.</p>
           </div>
         )}

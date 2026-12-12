@@ -246,6 +246,7 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 /* "문제가 이상해요" 신고 (게임·친구 퀴즈·맛보기 맨 아래) */
 .report-link { display: block; margin: 4px auto 0; font-size: 13px; }
 .report-box { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); padding: 14px; }
+.report-detail { width: 100%; font: inherit; font-size: 16px; padding: 10px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 0; resize: vertical; }
 .report-note { text-align: center; font-size: 13px; color: var(--muted); }
 .zoom { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.94); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
 .zoom img { max-width: 100%; max-height: 100%; border: 2px solid var(--text); }

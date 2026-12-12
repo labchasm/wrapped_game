@@ -44,13 +44,13 @@ function source(props = {}) {
 }
 
 // 단서(jsonb) 전체는 무거워서 사진 여부·글자형 전환 여부만 꺼냄 (로컬 JSON 모드는 clues 째로 옴)
-const QUIZ_COLUMNS = "id,player_id,nickname,platform,is_member,playable,duplicate_of,submission_id,created_at,image_url:clues->image->>url,image_off:clues->>image_off";
+const QUIZ_COLUMNS = "id,player_id,nickname,platform,is_member,playable,duplicate_of,submission_id,created_at,image_url:clues->image->>url,image_off:clues->>image_off,admin_unlisted:clues->>admin_unlisted";
 const REPORT_REASON = { answer_visible: "정답 보임", misread: "잘못 읽음", other: "기타" };
-const IMAGE_STATE = { reports: "글자형 (신고로 자동)", owner: "글자형 (주인이 바꿈)" };
+const IMAGE_STATE = { reports: "글자형 (신고로 자동)", owner: "글자형 (주인이 바꿈)", admin: "글자형 (운영자가 바꿈)" };
 
 export async function computeStats({ days = 14, range = "all", from, to } = {}) {
   const [rawEvents, players, quizzes, rawAnswers, games, submissions] = await Promise.all([
-    select("events", {}, "visitor,player_id,name,path,props,created_at"),
+    select("events", {}, "id,visitor,player_id,name,path,props,created_at"),
     select("players", {}, "id,is_member"),
     select("quizzes", {}, QUIZ_COLUMNS),
     select("answers", {}, "player_id,quiz_id,is_correct,ms,route,created_at"),
@@ -223,15 +223,27 @@ export async function computeStats({ days = 14, range = "all", from, to } = {}) 
   // ---------- 문제 신고 ("문제가 이상해요") ----------
   // 같은 사람(플레이어 → 방문자 → 접속 환경)이 여러 번 신고해도 1명으로 셈 (게임 lib/reports.js 와 같게)
   const quizById = new Map(quizzes.map((q) => [q.id, q]));
+  // 운영자가 대시보드에서 고친 기록 (lib/admin.js). 마지막 "처리 완료" 뒤에 온 신고만 "새 신고"로 셈
+  const adminByQuiz = new Map();
+  const undone = new Set(rawEvents.filter((e) => e.name === "admin_quiz" && e.props?.undo_of).map((e) => e.props.undo_of));
+  for (const e of rawEvents) {
+    if (e.name !== "admin_quiz" || !e.props?.quiz_id || e.props.action === "undo" || undone.has(e.id)) continue;
+    const list = adminByQuiz.get(e.props.quiz_id) || [];
+    list.push(e);
+    adminByQuiz.set(e.props.quiz_id, list);
+  }
+  const lastResolve = (id) => Math.max(0, ...(adminByQuiz.get(id) || []).filter((e) => e.props.action === "resolve").map((e) => Date.parse(e.created_at)));
   const reportsByQuiz = new Map();
   for (const e of byName("quiz_report")) {
     const id = e.props?.quiz_id;
     if (!id || !quizById.has(id)) continue;
-    const r = reportsByQuiz.get(id) || { who: new Set(), reasons: new Map() };
+    const r = reportsByQuiz.get(id) || { who: new Set(), reasons: new Map(), fresh: 0, last: "" };
     const who = e.player_id ? `p:${e.player_id}` : e.visitor ? `v:${e.visitor}` : `e:${e.created_at}`;
     if (r.who.has(who)) continue;
     r.who.add(who);
     bump(r.reasons, REPORT_REASON[e.props?.reason] || "기타");
+    if (Date.parse(e.created_at) > lastResolve(id)) r.fresh++;
+    if (e.created_at > r.last) r.last = e.created_at;
     reportsByQuiz.set(id, r);
   }
   const reported = [...reportsByQuiz.entries()]
@@ -239,16 +251,19 @@ export async function computeStats({ days = 14, range = "all", from, to } = {}) 
       const q = quizById.get(id);
       const photo = !!(q.image_url ?? q.clues?.image?.url);
       const off = q.image_off ?? q.clues?.image_off;
+      const unlisted = !!(q.admin_unlisted ?? q.clues?.admin_unlisted);
       return {
         id,
         nickname: q.nickname || "(닉네임 없음)",
         platform: q.platform,
         count: r.who.size,
+        fresh: r.fresh,
+        last: r.last,
         reasons: [...r.reasons.entries()].map(([k, n]) => `${k} ${n}`).join(" · "),
-        state: !photo ? "글자 문제" : IMAGE_STATE[off] || "사진",
+        state: (!photo ? "글자 문제" : IMAGE_STATE[off] || "사진") + (unlisted ? " · 일반 게임에서 뺌" : ""),
       };
     })
-    .sort((a, b) => b.count - a.count);
+    .sort((a, b) => (b.fresh > 0) - (a.fresh > 0) || b.fresh - a.fresh || b.last.localeCompare(a.last));
 
   // ---------- 게임 ----------
   const ms = answers.map((a) => a.ms).filter((x) => x > 0).sort((a, b) => a - b);

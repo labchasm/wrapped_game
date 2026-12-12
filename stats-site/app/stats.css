@@ -56,3 +56,30 @@
 .st-cols {overflow-x:auto}
 .st-col {min-width:3px}
 .st-track span {max-width:100%}
+
+/* 신고된 문제 열어 보고 고치기 (ReportPanel.js) */
+button.st-report-link { background: none; border: 0; padding: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+button.st-report-link.on { color: var(--green); font-weight: 700; }
+.st-tag { display: inline-block; margin-left: 6px; padding: 1px 5px; font-size: 11px; font-weight: 700; background: var(--green); color: var(--black); vertical-align: middle; }
+.st-tag.dim { background: var(--surface-2); color: var(--muted); }
+.st-panel { border: 1px solid var(--green); padding: 14px; background: var(--surface); min-width: 0; }
+.st-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.st-panel .st-fold { background: var(--bg); }
+.st-answer { color: var(--green); }
+.st-ok { color: var(--green); font-weight: 700; }
+.st-reports { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.st-reports li { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.st-reports li.undone b { text-decoration: line-through; color: var(--muted); }
+.st-reports .link { display: block; margin-top: 4px; }
+.st-detail { margin: 4px 0 0; padding-left: 8px; border-left: 2px solid var(--line); white-space: pre-wrap; word-break: break-word; }
+.st-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-remask { position: relative; touch-action: none; user-select: none; cursor: crosshair; line-height: 0; }
+.st-remask img { width: 100%; height: auto; display: block; pointer-events: none; }
+.st-mask { position: absolute; background: var(--green); }
+.st-mask.draft { background: none; outline: 2px dashed var(--green); }
+.st-edit { display: grid; gap: 4px; font-size: 12px; }
+.st-edit input { background: var(--surface); border: 1px solid var(--line); padding: 8px; color: var(--text); font: inherit; font-size: 14px; min-width: 0; }
+.st-resolve { display: grid; gap: 6px; }
+.st-input.small { padding: 10px; font-size: 14px; }
+.st .link { background: none; border: 0; padding: 0; color: var(--green); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.st .link:disabled { color: var(--muted); }

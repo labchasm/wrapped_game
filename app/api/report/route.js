@@ -9,5 +9,5 @@ export const POST = route(async (req) => {
   const [player, device] = await Promise.all([currentPlayer(), deviceInfo()]);
   const visitor = typeof body.visitor === "string" ? body.visitor.slice(0, 40) : null;
   const routeName = ["game", "share", "taste"].includes(body.route) ? body.route : "game";
-  return json(await reportQuiz({ quizId: body.quizId, reason: body.reason, route: routeName, player, visitor, device }));
+  return json(await reportQuiz({ quizId: body.quizId, reason: body.reason, detail: body.detail, route: routeName, player, visitor, device }));
 });
