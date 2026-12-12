@@ -76,9 +76,10 @@ export function buildOverview({events,answers,quizzes,games,submissions,member,f
  const started=gg.filter(g=>within(at(g)));
  const finished=gg.filter(g=>g.done&&within(Date.parse(g.finished_at)));
  const completedCohort=started.filter(g=>g.done&&Date.parse(g.finished_at)<p.max);
- const finishIds=new Set(finished.map(g=>g.player_id));
+
  const counts=new Map();for(const x of a)counts.set(x.player_id,(counts.get(x.player_id)||0)+1);
- const extra=new Set(a.filter(x=>x.mode==="general"&&gg.some(g=>g.player_id===x.player_id&&g.done&&Date.parse(g.finished_at)<at(x))).map(x=>x.player_id));
+ const finishedAt=new Map(gg.filter(g=>g.done).map(g=>[g.player_id,Date.parse(g.finished_at)]));
+ const extra=new Set(a.filter(x=>x.mode==="general"&&finishedAt.get(x.player_id)<at(x)).map(x=>x.player_id));
  const buckets=[["1문제",1,1],["2~4문제",2,4],["5문제",5,5],["6~10문제",6,10],["11~20문제",11,20],["21문제 이상",21,Infinity]].map(([name,l,h])=>({name,count:[...counts.values()].filter(n=>n>=l&&n<=h).length}));
  const currentQuizIds=new Set(quizzes.map(q=>q.id));
  const subs=new Map(submissions.map(s=>[s.id,s]));
