@@ -40,7 +40,7 @@ export default function Result() {
         </Hero>
         <p className="lead" style={{ fontSize: 21, lineHeight: 1.35 }}>
           {top != null
-            ? <>당신의 음악 취향 추리력은 랩캐즘 참여자 중 <em className="hl">상위 {top}%</em>입니다.</>
+            ? <>당신의 음악 취향 추리력은 참여자 중 <em className="hl">상위 {top}%</em>입니다.</>
             : message(shown.correct, shown.total)}
         </p>
 
