@@ -12,7 +12,7 @@ export async function generateMetadata({ params }) {
       // DB가 잠깐 안 돼도 화면은 떠야 하니 기본 문구로
     }
   }
-  const title = nickname ? `@${nickname} 님의 올해 1위 아티스트 맞춰봐!` : "내 올해 1위 아티스트 맞춰봐!";
+  const title = nickname ? `@${nickname} 님의 올해 1위 아티스트 맞혀봐!` : "내 올해 1위 아티스트 맞혀봐!";
   const description = "1위가 가려진 연말 결산을 보고 맞혀보세요";
   return {
     title,
