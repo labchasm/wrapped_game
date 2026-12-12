@@ -23,7 +23,7 @@ export default function SharedQuiz({ id }) {
 
   useEffect(() => {
     api(`/api/quiz/${id}`).then((r) => {
-      if (!r.ok) return setError(r.data.error || "퀴즈를 찾을 수 없어요.");
+      if (!r.ok) {track("question_error",{mode:"share",quiz_id:id,status:r.status,reason:r.status===404?"not_found":"http_error"});return setError(r.data.error || "퀴즈를 찾을 수 없어요.");}
       if (r.data.mine) return router.replace("/me");
       setData(r.data);
     exposure.current=analyticsId();if(!r.data.answered)track("question_view",{...questionProps(r.data.quiz,"share",1),attempt_id:exposure.current});
@@ -36,7 +36,7 @@ export default function SharedQuiz({ id }) {
     if (picked) return;
     setPicked(optionId);
     const r = await api("/api/answer", { method: "POST", body: { quizId: id, optionId, ms: performance.now() - shownAt.current, route: "share" } });
-    if (!r.ok) return setError(r.data.error || "답을 저장하지 못했어요.");
+    if (!r.ok) {track("question_error",{mode:"share",quiz_id:id,status:r.status,reason:"http_error"});return setError(r.data.error || "답을 저장하지 못했어요.");}
     setResult(r.data);
     if(!r.data.duplicate)track("question_answer",{...questionProps(data.quiz,"share",1),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:data.quiz.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current});
     track("share_answer", { correct: !!r.data.correct });

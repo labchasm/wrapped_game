@@ -40,9 +40,9 @@ export default function Taste() {
     setCount(n);
     if (n >= SIZE) return setOver(true);
     const r = await api("/api/game/taste");
-    if (!r.ok) return setError(r.data.error || "문제를 불러오지 못했어요.");
+    if (!r.ok) {track("question_error",{mode:"taste",status:r.status,reason:"http_error"});return setError(r.data.error || "문제를 불러오지 못했어요.");}
     if (r.data.mode === "player") return router.replace("/play");
-    if (r.data.mode !== "taste") return setOver(true);
+    if (r.data.mode !== "taste") {track("question_empty",{mode:"taste"});return setOver(true);}
     setResult(null);
     setPicked(null);
     setQ(r.data.quiz);
@@ -62,6 +62,7 @@ export default function Taste() {
     const r = await api("/api/answer", { method: "POST", body: { quizId: q.id, optionId, ms: performance.now() - shownAt.current, route: "share" } });
     if (!r.ok) {
       setPicked(null);
+      track("question_error",{...questionProps(q,"taste",count+1),status:r.status,reason:"http_error"});
       return setError(r.data.error || "답을 저장하지 못했어요.");
     }
     const n = readCount() + 1;

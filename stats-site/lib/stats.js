@@ -281,7 +281,7 @@ export async function computeStats({ days = 14 } = {}) {
   }
 
   return {
-    analytics: buildAnalytics({events,first,visitorMade,quizzes:userQuizzes,answers}),
+    analytics: buildAnalytics({events,first,visitorMade,quizzes:userQuizzes}),
     updatedAt: new Date().toISOString(),
     summary,
     daily,

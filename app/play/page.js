@@ -33,7 +33,7 @@ export default function Play() {
     setPicked(null);
     setError("");
     if (r.status === 401) return router.replace("/upload");
-    if (!r.ok) return setError(r.data.error || "문제를 불러오지 못했어요.");
+    if (!r.ok) {track("question_error",{mode:"unknown",status:r.status,reason:"http_error"});return setError(r.data.error || "문제를 불러오지 못했어요.");}
     setQ(r.data);
     exposure.current=analyticsId();if(r.data.mode==="empty")track("question_empty",{mode:r.data.firstDone?"extra":"first"});else track("question_view",{...questionProps(r.data.quiz,r.data.mode,r.data.index),attempt_id:exposure.current});
     shownAt.current = performance.now();
@@ -54,6 +54,7 @@ export default function Play() {
     });
     if (!r.ok) {
       setPicked(null);
+      track("question_error",{...questionProps(q.quiz,q.mode,q.index),status:r.status,reason:"http_error"});
       return setError(r.data.error || "답을 저장하지 못했어요.");
     }
     setResult(r.data);
