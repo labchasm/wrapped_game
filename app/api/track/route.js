@@ -3,8 +3,10 @@
 import { json, readJSON, route, currentPlayer } from "@/lib/http";
 import { deviceInfo } from "@/lib/device";
 import { insert } from "@/lib/store";
+import { analyticsPath, cleanAnalyticsProps, validId, NEW_EVENTS } from "@/lib/analytics";
 
 const NAMES = new Set([
+  ...NEW_EVENTS,
   "visit", // 페이지 열람 (유입 경로 포함)
   "upload_pick", // 결산 사진 고름
   "extract_ok", // 사진 인식 성공
@@ -20,24 +22,18 @@ const NAMES = new Set([
   "follow_click", // "인스타그램 팔로우하기" 누름 (props.from: home, result, shared, taste)
 ]);
 
-const clean = (v, n = 120) => (typeof v === "string" ? v.slice(0, n) : typeof v === "number" || typeof v === "boolean" ? v : undefined);
-
 export const POST = route(async (req) => {
   const body = await readJSON(req);
   if (!body || !NAMES.has(body.name)) return json({ ok: false }, 400);
-  const props = {};
-  for (const [k, v] of Object.entries(body.props || {}).slice(0, 12)) {
-    const c = clean(v);
-    if (c !== undefined && /^[a-z_]{1,24}$/.test(k)) props[k] = c;
-  }
+  const props = cleanAnalyticsProps(body.props);
   const [player, device] = await Promise.all([currentPlayer(), deviceInfo()]);
   props.device = device.label;
   if (device.country) props.country = device.country;
   await insert("events", {
     player_id: player?.id || null,
-    visitor: clean(body.visitor, 40) || null,
+    visitor: validId(body.visitor),
     name: body.name,
-    path: clean(body.path, 200) || null,
+    path: analyticsPath(body.path),
     props,
     device_key: device.key,
   });

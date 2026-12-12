@@ -10,7 +10,8 @@ import FollowCard from "../_components/FollowCard";
 import QuizCard from "../_components/QuizCard";
 import Options from "../_components/Options";
 import { api } from "@/lib/client";
-import { track } from "@/lib/track";
+import { questionProps } from "@/lib/analytics";
+import { track, analyticsId } from "@/lib/track";
 
 const SIZE = 3;
 const KEY = "wg_taste";
@@ -31,6 +32,7 @@ export default function Taste() {
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
   const shownAt = useRef(0);
+  const exposure=useRef(null);
   const nextRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -44,6 +46,7 @@ export default function Taste() {
     setResult(null);
     setPicked(null);
     setQ(r.data.quiz);
+    exposure.current=analyticsId();track("question_view",{...questionProps(r.data.quiz,"taste",n+1),attempt_id:exposure.current});
     shownAt.current = performance.now();
     window.scrollTo(0, 0);
   }, [router]);
@@ -67,6 +70,8 @@ export default function Taste() {
     } catch {}
     setCount(n);
     setResult(r.data);
+    if(!r.data.duplicate)track("question_answer",{...questionProps(q,"taste",n),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:q.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current});
+    if(n===SIZE)track("taste_complete",{answered_count:n});
     setTimeout(() => nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
   }
 
@@ -81,7 +86,7 @@ export default function Taste() {
       <Top right={`TRY · ${Math.min(count + (result ? 0 : 1), SIZE)} / ${SIZE}`} />
       <main className="page">
         <p className="muted small">업로드 없이 맛보기 · 다른 리스너의 1위를 맞혀보세요</p>
-        <QuizCard quiz={q} reveal={answer} />
+        <QuizCard quiz={q} reveal={answer} analyticsMode={"taste"} />
         {result && (
           <div className="stack" style={{ gap: 4 }}>
             <p className={`verdict ${result.correct ? "good" : "bad"}`}>{result.correct ? "Correct!" : "Wrong!"}</p>
