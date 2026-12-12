@@ -51,7 +51,7 @@ export default function Home() {
 
         <div className="steps">
           <Step n="01" t="내 연말 결산 올리기" d="Spotify · Apple Music · Melon" />
-          <Step n="02" t="다른 사람의 1위 맞히기" d="2위 이하 기록을 보고 4지선다로" />
+          <Step n="02" t="다른 사람의 1위 맞히기" d="연말 결산 속 음악 취향을 단서로" />
           <Step n="03" t="내 퀴즈 공유하기" d="친구들은 내 1위를 맞힐 수 있을까?" />
         </div>
 

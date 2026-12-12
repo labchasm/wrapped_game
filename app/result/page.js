@@ -53,7 +53,7 @@ export default function Result() {
                 {rk.average != null && <div className="stat"><span className="muted small">전체 평균 정답률</span><b>{rk.average}%</b></div>}
               </div>
               <p className="muted small" style={{ marginTop: 8 }}>
-                랭킹 점수 = 누적 정답 수 × 정답률. 더 풀수록 오르지만 찍으면 정답률이 깎여요.
+                랭킹 점수는 누적 정답 수와 정답률을 곱해 계산해요.
                 {rk.topPercent == null && " 참여자가 더 모이면 상위 %가 보여요."}
               </p>
             </details>

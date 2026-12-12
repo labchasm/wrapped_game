@@ -107,7 +107,7 @@ export default function Me() {
             quiz={q}
             url={quizUrl}
             title={q.nickname || me.nickname ? `@${q.nickname || me.nickname} 님의 올해 1위 아티스트 맞춰봐!` : "내 올해 1위 아티스트 맞춰봐!"}
-            description="2위 이하 기록만 보고 4지선다로 맞혀보세요. GUESS MY NO.1."
+            description="1위가 가려진 연말 결산을 보고 맞혀보세요"
             imageUrl={`${origin}/q/${q.id}/opengraph-image.png`}
           />
           {!q.playable && (
@@ -128,7 +128,7 @@ export default function Me() {
             <p className="muted small">
               {q.imageOff
                 ? "결산 사진은 숨겨 뒀어요. 다시 사진으로 바꿀 수 있어요."
-                : "사진에서 1위가 제대로 안 가려졌거나 잘못 읽혔다면, 사진 대신 2위 이하 아티스트·곡 같은 글자 단서로 낼 수 있어요."}
+                : "정답이 제대로 가려지지 않았다면, 사진 대신 글자로 문제를 낼 수 있어요."}
             </p>
             <button className="btn ghost small" disabled={switching} onClick={() => setPhoto(!!q.imageOff)}>
               {switching ? "바꾸는 중…" : q.imageOff ? "다시 사진으로 내기" : "사진 대신 글자로 내기"}

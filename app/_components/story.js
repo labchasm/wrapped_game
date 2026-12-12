@@ -46,7 +46,7 @@ export async function makeStoryImage(quiz) {
     document.fonts.load(F.body(800, 50), names),
   ]).catch(() => {});
   const [logo, art, photo] = await Promise.all([
-    loadImg("/brand/logo.svg"),
+    loadImg("/brand/wordmark-white.svg"),
     loadImg("/brand/dancers.svg"),
     // 사진 문제면 링크에서 보이는 것과 같은 (1위를 가린) 사진을 스토리에도 넣음. 못 불러오면 글자 목록으로
     c.image?.url ? loadImg(c.image.url, !c.image.url.startsWith("/")) : null,
@@ -60,13 +60,15 @@ export async function makeStoryImage(quiz) {
   g.fillStyle = C.black;
   g.fillRect(0, 0, W, H);
 
-  // 상단 바: 로고 박스 + LAB CHASM
-  g.fillStyle = C.white;
-  g.fillRect(X, 80, 92, 92);
-  if (logo) g.drawImage(logo, X + 10, 90, 72, 72);
-  g.fillStyle = C.white;
-  g.font = F.head(54);
-  g.fillText("LAB CHASM", X + 118, 150);
+  // 상단 바: 공식 흰색 워드마크 (로드 실패 시 텍스트 대체)
+  if (logo) {
+    const h = 60;
+    g.drawImage(logo, X, 126 - h / 2, h * logo.width / logo.height, h);
+  } else {
+    g.fillStyle = C.white;
+    g.font = F.head(54);
+    g.fillText("LAB CHASM", X, 150);
+  }
   g.font = F.head(34);
   g.textAlign = "right";
   g.fillStyle = C.green;

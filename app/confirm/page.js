@@ -109,8 +109,8 @@ export default function Confirm() {
       <Top right="STEP 02 / 03" />
       <main className="page compact-form">
         <Hero className="compact" label="02. CHECK" title={<>Check<br />your data</>} art="docs" />
-        <h2>{w.from === "ai" ? "이렇게 읽었어요. 맞나요?" : "내 결산을 입력해 주세요"}</h2>
-        <p className="muted small">틀린 곳은 바로 고쳐주세요. 1위 아티스트가 퀴즈의 정답이 돼요.</p>
+        <h2>{w.from === "ai" ? "내 연말 결산이 잘 입력됐나요?" : "내 결산을 입력해 주세요"}</h2>
+        <p className="muted small">{w.from === "ai" ? "실제 결산과 다른 내용이 있다면 수정해 주세요. 1위 아티스트가 내 퀴즈의 정답이 돼요." : "1위 아티스트가 내 퀴즈의 정답이 돼요."}</p>
 
         <div className="card stack">
           <div className="field inline">
@@ -150,7 +150,7 @@ export default function Confirm() {
                 {w.songs.map((x, i) => x.title && x.artist_checked && x.artist_checked !== "apple" ? `${i + 1}. ${CHECK_LABEL[x.artist_checked]}` : null).filter(Boolean).join(" · ")}
               </p>
             )}
-            {w.platform === "Spotify" && <p className="muted small">곡 아티스트는 애플 뮤직에서 찾아 채웠어요. 틀리면 고쳐주세요.</p>}
+            {w.from === "ai" && w.platform === "Spotify" && w.songs.some((x) => x.title && x.artist && x.artist_checked) && <p className="muted small">곡 제목을 바탕으로 아티스트명을 자동으로 입력했어요. 실제 정보와 다르다면 수정해 주세요.</p>}
           </div>
         )}
 
@@ -194,8 +194,8 @@ export default function Confirm() {
             </div>
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>
               {usePhoto
-                ? "초록 칸 = 1위 이름, 검정 칸 = 사진. 1위가 보이는 곳이 있으면 '글자로 내기'를 골라주세요."
-                : "결산 사진 대신 아티스트·곡 이름으로 문제를 내요."}
+                ? "1위 아티스트의 이름은 초록색으로, 사진은 검은색으로 가려져 있어요. 정답이 노출된다면 '글자로 내기'를 선택해 주세요."
+                : "결산 사진 대신 아티스트명과 곡 제목으로 문제를 내요."}
             </p>
           </div>
         )}
@@ -204,7 +204,7 @@ export default function Confirm() {
           <div className="field">
             <label>닉네임 또는 인스타 ID (선택)</label>
             <input className="input" value={nickname} maxLength={30} placeholder="예: labchasm" onChange={(e) => setNickname(e.target.value)} />
-            <p className="muted small">퀴즈에 “@닉네임 님의 1위는?”으로 보여요. 비우면 익명.</p>
+            <p className="muted small">퀴즈에 ‘@닉네임 님의 1위는?’으로 표시돼요. 미입력 시 익명으로 출제돼요.</p>
           </div>
           <label className="check">
             <input type="checkbox" checked={follower} onChange={(e) => setFollower(e.target.checked)} />

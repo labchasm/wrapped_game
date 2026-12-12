@@ -19,7 +19,7 @@ export default function Options({ options, onPick, result, picked }) {
           </button>
         );
       })}
-      {dist && <p className="muted small center">지금까지 {dist.total}명이 답했어요 · 막대 = 다른 사람들이 고른 비율</p>}
+      {dist && <p className="muted small center">지금까지 {dist.total}명이 참여했어요. 각 보기의 선택 비율을 확인해 보세요.</p>}
     </div>
   );
 }

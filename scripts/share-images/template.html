@@ -13,9 +13,8 @@ body { background:#888; }
 .ko { font-family:"Kart Gothic"; font-weight:800; }
 .label { font-family:"Anton"; font-size:30px; letter-spacing:.04em; }
 .bar { position:absolute; left:0; right:0; bottom:0; height:86px; background:var(--black); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 64px; }
-.bar .brand { display:flex; align-items:center; gap:16px; font-family:"Anton"; font-size:34px; }
-.bar .logo { width:52px; height:52px; background:#fff; display:grid; place-items:center; }
-.bar .logo img { width:38px; height:38px; }
+.bar .brand { display:flex; align-items:center; }
+.bar .brand img { display:block; width:228px; height:36px; }
 .bar .right { font-family:"Anton"; font-size:34px; color:var(--green); }
 
 /* 홈 */
@@ -44,7 +43,7 @@ body { background:#888; }
 #quiz .bar { background:var(--green); color:var(--black); }
 #quiz .bar .right { color:var(--black); }
 
-/* 아이콘: 흰 정사각 + 검정 로고 (사이트 상단 로고와 같은 모양) */
+/* 아이콘: 작은 정사각형 탭에서는 기존 심볼 유지 */
 .icon { background:#fff; display:grid; place-items:center; }
 .icon img { width:74%; height:74%; }
 </style></head>
@@ -56,7 +55,7 @@ body { background:#888; }
     <h1 class="ko">음악 연말결산<br>취향 감별 <span class="en">Quiz</span></h1>
     <p>내가 올해 가장 많이 들은 아티스트,<br>다른 사람이 맞힐 수 있을까?</p>
   </div>
-  <div class="bar"><span class="brand"><span class="logo"><img src="../../public/brand/logo.svg" alt=""></span>LAB CHASM</span><span class="right">GUESS MY NO.1.</span></div>
+  <div class="bar"><span class="brand"><img src="../../public/brand/wordmark-white.svg" alt="LAB CHASM"></span><span class="right">GUESS MY NO.1.</span></div>
 </div>
 
 <div class="og" id="quiz">
@@ -72,7 +71,7 @@ body { background:#888; }
       <div>C <span>?</span></div><div>D <span>?</span></div>
     </div>
   </div>
-  <div class="bar"><span class="brand"><span class="logo"><img src="../../public/brand/logo.svg" alt=""></span>LAB CHASM</span><span class="right">GUESS MY NO.1.</span></div>
+  <div class="bar"><span class="brand"><img src="../../public/brand/wordmark-black.svg" alt="LAB CHASM"></span><span class="right">GUESS MY NO.1.</span></div>
 </div>
 
 <div class="icon" id="icon" style="width:512px;height:512px"><img src="../../public/brand/logo.svg" alt=""></div>
