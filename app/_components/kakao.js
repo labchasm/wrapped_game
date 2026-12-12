@@ -3,6 +3,7 @@
 // - 키가 없거나 SDK를 못 불러오면: 폰 공유창(거기서 카카오톡 고르기) → 공유창도 없으면 링크 복사
 // 키는 Kakao Developers 앱의 "JavaScript 키" (브라우저에 보여도 되는 키. 등록한 도메인에서만 동작)
 import { shareText } from "../../lib/share.js";
+import { t } from "../../lib/i18n.js";
 
 const KEY = process.env.NEXT_PUBLIC_KAKAO_JS_KEY || "";
 const SDK = "https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js";
@@ -35,7 +36,7 @@ export function preloadKakao() {
 }
 
 // 결과: "kakao"(카톡 열림) | "shared"(공유창) | "cancelled" | "copied" | "failed"
-export async function shareKakao({ url, title, description, imageUrl }) {
+export async function shareKakao({ url, title, description, imageUrl, lang = "ko" }) {
   // 공유 문구에는 앞뒤 공백이나 줄바꿈을 남기지 않는다.
   title = title.trim();
   const Kakao = KEY ? window.Kakao?.Share ? window.Kakao : await preloadKakao() : null;
@@ -45,7 +46,7 @@ export async function shareKakao({ url, title, description, imageUrl }) {
       Kakao.Share.sendDefault({
         objectType: "feed",
         content: { title, description, imageUrl, imageWidth: 1200, imageHeight: 630, link },
-        buttons: [{ title: "퀴즈 풀러 가기", link }],
+        buttons: [{ title: t(lang, "kk_button"), link }],
       });
       return "kakao";
     } catch {
@@ -66,9 +67,9 @@ export async function shareKakao({ url, title, description, imageUrl }) {
   return ok ? "copied" : "failed";
 }
 
-export function kakaoNote(result) {
-  if (result === "shared") return "공유창에서 카카오톡을 골라 친구에게 보내주세요.";
-  if (result === "copied") return "공유 문구와 퀴즈 링크를 복사했어요. 카카오톡 대화방에 붙여넣어 주세요.";
-  if (result === "failed") return "공유를 못 열었어요. 주소창의 링크를 복사해 보내주세요.";
+export function kakaoNote(result, lang = "ko") {
+  if (result === "shared") return t(lang, "kk_shared");
+  if (result === "copied") return t(lang, "kk_copied");
+  if (result === "failed") return t(lang, "kk_failed");
   return "";
 }

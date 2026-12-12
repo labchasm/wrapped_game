@@ -9,6 +9,7 @@ import { editSummary } from "@/lib/analytics";
 import { sameArtist } from "@/lib/names";
 import { getImageDraft } from "@/lib/imageDraft";
 import MaskedPreview from "../_components/MaskedPreview";
+import { useT } from "../_components/Lang";
 
 const SHAPE = {
   Spotify: { artists: 5, songs: 5, albums: 0, minutes: true, genre: true },
@@ -17,7 +18,8 @@ const SHAPE = {
   "YouTube Music": { artists: 5, songs: 0, albums: 0, minutes: false, genre: false },
 };
 
-const CHECK_LABEL = { apple: "애플 뮤직에서 확인", none: "찾지 못함", ai: "AI 추정(확인 못 함)" };
+// 애플 뮤직에서 확인한 곡은 표시하지 않으므로 none·ai 만 (lib/i18n.js 키)
+const CHECK_LABEL = { none: "cf_check_none", ai: "cf_check_ai" };
 
 const pad = (list, n, empty) => Array.from({ length: n }, (_, i) => ({ ...empty, ...(list?.[i] || {}) }));
 
@@ -38,6 +40,7 @@ function fromDraft(d) {
 
 export default function Confirm() {
   const router = useRouter();
+  const { t } = useT();
   const [w, setW] = useState(null);
   const [nickname, setNickname] = useState("");
   const [follower, setFollower] = useState(false);
@@ -86,12 +89,12 @@ export default function Confirm() {
     if (!agree.required) {
       track("quiz_create_result",{...fields,result:"failed",reason:"required_consent"});
       setNeedAgree(true);
-      setError("필수 동의에 체크해 주세요.");
+      setError(t("cf_err_agree"));
       agreeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     const wrapped = toWrapped();
-    if (wrapped.artists.length < 3) {track("quiz_create_result",{...fields,result:"failed",reason:"missing_artists"});return setError("1~3위 아티스트는 꼭 입력해 주세요.");}
+    if (wrapped.artists.length < 3) {track("quiz_create_result",{...fields,result:"failed",reason:"missing_artists"});return setError(t("cf_err_artists"));}
     setBusy(true);
     const r = await api("/api/quiz", {
       method: "POST",
@@ -109,7 +112,7 @@ export default function Confirm() {
       router.push(r.ok ? "/me?new=1" : "/me");
       return;
     }
-    setError(r.data.error || "저장하지 못했어요. 다시 시도해 주세요.");
+    setError(r.data.error || t("err_save"));
   }
 
   return (
@@ -117,12 +120,12 @@ export default function Confirm() {
       <Top right="STEP 02 / 03" />
       <main className="page compact-form">
         <Hero className="compact" label="02. CHECK" title={<>Check<br />your data</>} art="docs" />
-        <h2>{w.from === "ai" ? "내 연말 결산이 잘 입력됐나요?" : "내 결산을 입력해 주세요"}</h2>
-        <p className="muted small">{w.from === "ai" ? "실제 결산과 다른 내용이 있다면 수정해 주세요. 1위 아티스트가 내 퀴즈의 정답이 돼요." : "1위 아티스트가 내 퀴즈의 정답이 돼요."}</p>
+        <h2>{t(w.from === "ai" ? "cf_title_ai" : "cf_title_manual")}</h2>
+        <p className="muted small">{t(w.from === "ai" ? "cf_sub_ai" : "cf_sub_manual")}</p>
 
         <div className="card stack">
           <div className="field inline">
-            <label>플랫폼</label>
+            <label>{t("cf_platform")}</label>
             <select className="input" value={w.platform} onChange={(e) => setW(fromDraft({ ...w, platform: e.target.value, from: w.from }))}>
               {Object.keys(SHAPE).map((p) => <option key={p}>{p}</option>)}
             </select>
@@ -130,11 +133,11 @@ export default function Confirm() {
         </div>
 
         <div className="card stack">
-          <h3>*최애 아티스트 <span className="req-tag">(필수)</span></h3>
+          <h3>{t("cf_artists")} <span className="req-tag">{t("req")}</span></h3>
           {w.artists.map((a, i) => (
             <div className="row" key={i}>
               <span className="rank" style={i === 0 ? { color: "var(--accent)" } : undefined}>{i + 1}</span>
-              <input className="input" value={a.name} placeholder={i < 3 ? "필수" : "선택"} onChange={(e) => set("artists", i, "name", e.target.value)} />
+              <input className="input" value={a.name} placeholder={t(i < 3 ? "ph_req" : "ph_opt")} onChange={(e) => set("artists", i, "name", e.target.value)} />
               {w.platform === "Melon" && (
                 <input className="input tiny" inputMode="numeric" value={a.temperature ?? ""} placeholder="°" onChange={(e) => set("artists", i, "temperature", e.target.value.replace(/[^0-9]/g, ""))} />
               )}
@@ -144,32 +147,32 @@ export default function Confirm() {
 
         {s.songs > 0 && (
           <div className="card stack">
-            <h3>최애 곡 <span className="req-tag">(선택)</span></h3>
+            <h3>{t("cf_songs")} <span className="req-tag">{t("opt")}</span></h3>
             {w.songs.map((x, i) => (
               <div className="row" key={i}>
                 <span className="rank">{i + 1}</span>
-                <input className="input" value={x.title} placeholder="곡 제목" onChange={(e) => set("songs", i, "title", e.target.value)} />
-                <input className="input" value={x.artist ?? ""} placeholder={x.artist_checked === "none" ? "모름" : "아티스트"} onChange={(e) => set("songs", i, "artist", e.target.value)} />
+                <input className="input" value={x.title} placeholder={t("ph_song")} onChange={(e) => set("songs", i, "title", e.target.value)} />
+                <input className="input" value={x.artist ?? ""} placeholder={t(x.artist_checked === "none" ? "ph_unknown" : "ph_artist")} onChange={(e) => set("songs", i, "artist", e.target.value)} />
               </div>
             ))}
             {/* 애플 뮤직에서 확인한 곡은 따로 표시하지 않고, 못 찾았거나 추정인 곡만 알려줌 */}
             {w.platform === "Spotify" && w.songs.some((x) => x.title && x.artist_checked && x.artist_checked !== "apple") && (
               <p className="muted small">
-                {w.songs.map((x, i) => x.title && x.artist_checked && x.artist_checked !== "apple" ? `${i + 1}. ${CHECK_LABEL[x.artist_checked]}` : null).filter(Boolean).join(" · ")}
+                {w.songs.map((x, i) => x.title && x.artist_checked && x.artist_checked !== "apple" ? `${i + 1}. ${t(CHECK_LABEL[x.artist_checked])}` : null).filter(Boolean).join(" · ")}
               </p>
             )}
-            {w.from === "ai" && w.platform === "Spotify" && w.songs.some((x) => x.title && x.artist && x.artist_checked) && <p className="muted small">곡 제목을 바탕으로 아티스트명을 자동으로 입력했어요. 실제 정보와 다르다면 수정해 주세요.</p>}
+            {w.from === "ai" && w.platform === "Spotify" && w.songs.some((x) => x.title && x.artist && x.artist_checked) && <p className="muted small">{t("cf_auto_artist")}</p>}
           </div>
         )}
 
         {s.albums > 0 && (
           <div className="card stack">
-            <h3>최애 앨범 <span className="req-tag">(선택)</span></h3>
+            <h3>{t("cf_albums")} <span className="req-tag">{t("opt")}</span></h3>
             {w.albums.map((x, i) => (
               <div className="row" key={i}>
                 <span className="rank">{i + 1}</span>
-                <input className="input" value={x.title} placeholder="앨범" onChange={(e) => set("albums", i, "title", e.target.value)} />
-                <input className="input" value={x.artist ?? ""} placeholder="아티스트" onChange={(e) => set("albums", i, "artist", e.target.value)} />
+                <input className="input" value={x.title} placeholder={t("ph_album")} onChange={(e) => set("albums", i, "title", e.target.value)} />
+                <input className="input" value={x.artist ?? ""} placeholder={t("ph_artist")} onChange={(e) => set("albums", i, "artist", e.target.value)} />
               </div>
             ))}
           </div>
@@ -179,13 +182,13 @@ export default function Confirm() {
           <div className="card row" style={{ gap: 12, alignItems: "flex-start" }}>
             {s.minutes && (
               <div className="field" style={{ flex: 1 }}>
-                <label>총 청취 시간(분) <span className="req-tag">(선택)</span></label>
+                <label>{t("cf_minutes")} <span className="req-tag">{t("opt")}</span></label>
                 <input className="input" inputMode="numeric" value={w.minutes} onChange={(e) => setW({ ...w, minutes: e.target.value.replace(/[^0-9]/g, "") })} />
               </div>
             )}
             {s.genre && (
               <div className="field" style={{ flex: 1 }}>
-                <label>최애 장르 <span className="req-tag">(선택)</span></label>
+                <label>{t("cf_genre")} <span className="req-tag">{t("opt")}</span></label>
                 <input className="input" value={w.genre} onChange={(e) => setW({ ...w, genre: e.target.value })} />
               </div>
             )}
@@ -194,51 +197,51 @@ export default function Confirm() {
 
         {photo && (
           <div className="card paper stack" style={{ paddingBottom: 20 }}>
-            <div className="section-title"><span className="n">PHOTO.</span><b>다른 사람에게 보이는 내 문제</b></div>
+            <div className="section-title"><span className="n">PHOTO.</span><b>{t("cf_photo_title")}</b></div>
             {usePhoto && <div className="preview-img"><MaskedPreview dataUrl={photo.dataUrl} plan={photo.plan} /></div>}
             <div className="tabs two">
-              <button className={usePhoto ? "on" : ""} onClick={() => setUsePhoto(true)}>사진으로 내기</button>
-              <button className={!usePhoto ? "on" : ""} onClick={() => setUsePhoto(false)}>글자로 내기</button>
+              <button className={usePhoto ? "on" : ""} onClick={() => setUsePhoto(true)}>{t("cf_as_photo")}</button>
+              <button className={!usePhoto ? "on" : ""} onClick={() => setUsePhoto(false)}>{t("cf_as_text")}</button>
             </div>
             <p className="muted small" style={{ color: "var(--paper-muted)" }}>
               {usePhoto
-                ? "1위 아티스트의 이름은 초록색으로, 사진은 검은색으로 가려져 있어요. 정답이 노출된다면 '글자로 내기'를 선택해 주세요."
-                : "결산 사진 대신 아티스트명과 곡 제목으로 문제를 내요."}
+                ? t("cf_photo_note")
+                : t("cf_text_note")}
             </p>
           </div>
         )}
 
         <div className="card stack">
           <div className="field">
-            <label>닉네임 또는 인스타 ID (선택)</label>
-            <input className="input" value={nickname} maxLength={30} placeholder="예: labchasm" onChange={(e) => setNickname(e.target.value)} />
-            <p className="muted small">퀴즈에 ‘@닉네임 님의 1위는?’으로 표시돼요. 미입력 시 익명으로 출제돼요.</p>
+            <label>{t("cf_nick")}</label>
+            <input className="input" value={nickname} maxLength={30} placeholder={t("cf_nick_ph")} onChange={(e) => setNickname(e.target.value)} />
+            <p className="muted small">{t("cf_nick_note")}</p>
           </div>
           <label className="check">
             <input type="checkbox" checked={follower} onChange={(e) => setFollower(e.target.checked)} />
-            <span>랩캐즘 팔로워입니다! <span className="muted small">랩캐즘 팔로워 연말 결산 콘텐츠를 만들 예정이에요.</span></span>
+            <span>{t("cf_follower")} <span className="muted small">{t("cf_follower_note")}</span></span>
           </label>
         </div>
 
         <div className="card stack">
           <label className={`check${needAgree && !agree.required ? " need" : ""}`} ref={agreeRef}>
             <input type="checkbox" checked={agree.required} onChange={(e) => { setAgree({ ...agree, required: e.target.checked }); if (e.target.checked) setError(""); }} />
-            <span><b>(필수)</b> 입력한 청취 정보를 저장하고 내 퀴즈를 만드는 데 동의해요.</span>
+            <span><b>{t("req")}</b> {t("cf_agree_req")}</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={agree.game} onChange={(e) => setAgree({ ...agree, game: e.target.checked })} />
-            <span>(선택) 내 결산(1위를 가린 사진 포함)을 다른 참여자의 게임 문제로 내는 데 동의해요.</span>
+            <span>{t("cf_agree_game")}</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={agree.content} onChange={(e) => setAgree({ ...agree, content: e.target.checked })} />
-            <span>(선택) 랩캐즘 연말 콘텐츠의 익명 통계로 쓰는 데 동의해요.</span>
+            <span>{t("cf_agree_content")}</span>
           </label>
-          <p className="muted small">계정 정보는 받지 않아요. 원본 사진은 저장하지 않고 1위를 가린 사진만 저장해요. 내 퀴즈 화면에서 언제든 삭제할 수 있어요.</p>
+          <p className="muted small">{t("cf_privacy")}</p>
         </div>
 
         {error && <p className="error">{error}</p>}
         <button className="btn" disabled={busy} onClick={submit}>
-          {busy ? "퀴즈 만드는 중…" : "내 퀴즈 만들기"}
+          {busy ? t("cf_making") : t("make_quiz")}
         </button>
       </main>
     </>

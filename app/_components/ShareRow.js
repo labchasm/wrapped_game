@@ -7,6 +7,7 @@ import { quizFormat } from "@/lib/analytics";
 import { tagShareUrl, shareIntentUrl } from "@/lib/share";
 import { shareKakao, kakaoNote } from "./kakao";
 import { makeStoryImage, postStory, storyNote } from "./story";
+import { useT } from "./Lang";
 
 const ICONS = {
   story: (
@@ -40,14 +41,15 @@ const ICONS = {
 };
 
 const ITEMS = [
-  { to: "story", label: "스토리", bg: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%)", fg: "#fff" },
-  { to: "kakao", label: "카카오톡", bg: "#FEE500", fg: "#191919" },
+  { to: "story", label: "sh_story", bg: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%)", fg: "#fff" },
+  { to: "kakao", label: "sh_kakao", bg: "#FEE500", fg: "#191919" },
   { to: "x", label: "X", bg: "#000", fg: "#fff", ring: true },
-  { to: "threads", label: "스레드", bg: "#000", fg: "#fff" },
-  { to: "link", label: "링크 복사", bg: "#fff", fg: "var(--black)", ring: true },
+  { to: "threads", label: "sh_threads", bg: "#000", fg: "#fff" },
+  { to: "link", label: "sh_link", bg: "#fff", fg: "var(--black)", ring: true },
 ];
 
 export default function ShareRow({ quiz, url, title, description, imageUrl, from }) {
+  const { t, lang } = useT();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   // 스토리용 이미지를 미리 만들어 아이콘 줄 아래에 바로 보여줌 (길게 눌러 저장도 가능)
@@ -55,7 +57,7 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
   useEffect(() => {
     let url = "";
     let alive = true;
-    makeStoryImage(quiz).then((blob) => {
+    makeStoryImage(quiz, lang).then((blob) => {
       if (!alive || !blob) return;
       url = URL.createObjectURL(blob);
       setPreview(url);
@@ -64,7 +66,7 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
       alive = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [quiz]);
+  }, [quiz, lang]);
   // 어느 공유로 친구가 들어왔는지 대시보드 유입 경로에서 보이게 링크 끝에 표시를 붙임
   const tagged = (src, medium = "share") => tagShareUrl(url, src, medium);
   const go = async (to) => {
@@ -73,18 +75,18 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
     let result = "opened";
     if (to === "story") {
       setBusy(true);
-      setNote("스토리 이미지 만드는 중…");
-      try{const r=await postStory(quiz,tagged("story"));track("story_make",{...fields,result:String(r.result||""),copied:!!r.copied,duration_ms:analyticsNow()-started});setNote(storyNote(r))}catch{track("story_make",{...fields,result:"failed",duration_ms:analyticsNow()-started});setNote("스토리 이미지를 만들지 못했어요. 다시 시도해 주세요.")}finally{setBusy(false)}
+      setNote(t("sh_making"));
+      try{const r=await postStory(quiz,tagged("story"),lang);track("story_make",{...fields,result:String(r.result||""),copied:!!r.copied,duration_ms:analyticsNow()-started});setNote(storyNote(r,lang))}catch{track("story_make",{...fields,result:"failed",duration_ms:analyticsNow()-started});setNote(t("sh_story_fail"))}finally{setBusy(false)}
       return;
     }
     if (to === "link") {
       const ok = await navigator.clipboard?.writeText(tagged("copy")).then(() => true, () => false);
       result = ok ? "copied" : "failed";
       if (ok) track("link_copy");
-      setNote(ok ? "퀴즈 링크를 복사했어요!" : "복사를 못 했어요. 주소창의 링크를 복사해 주세요.");
+      setNote(t(ok ? "sh_copied" : "sh_copy_fail"));
     } else if (to === "kakao") {
-      result = await shareKakao({ url: tagged("kakao"), title, description, imageUrl });
-      setNote(kakaoNote(result));
+      result = await shareKakao({ url: tagged("kakao"), title, description, imageUrl, lang });
+      setNote(kakaoNote(result, lang));
     } else {
       // 버튼 누른 그 순간에 새 창을 열어야 팝업이 안 막힘
       const href = shareIntentUrl(to, url, title);
@@ -97,16 +99,16 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
     <div className="share-row">
       <div className="share-row-items">
         {ITEMS.map((it) => (
-          <button key={it.to} type="button" onClick={() => go(it.to)} aria-label={it.label}>
+          <button key={it.to} type="button" onClick={() => go(it.to)} aria-label={t(it.label)}>
             <span className="share-ic" style={{ background: it.bg, color: it.fg, outline: it.ring ? "1.5px solid #ccc" : undefined, outlineOffset: -1.5 }}>{ICONS[it.to]}</span>
-            <span className="share-lb">{it.label}</span>
+            <span className="share-lb">{t(it.label)}</span>
           </button>
         ))}
       </div>
       {note && <p className="small" style={{ fontWeight: 700, marginTop: 14 }}>{note}</p>}
-      <p className="muted small center" style={{ marginTop: 18, marginBottom: 6 }}>스토리 공유용 이미지</p>
+      <p className="muted small center" style={{ marginTop: 18, marginBottom: 6 }}>{t("sh_story_label")}</p>
       <div className="story-preview">
-        {preview ? <img src={preview} alt="스토리용 이미지 미리보기" /> : <div className="story-preview-empty muted small">스토리 이미지 만드는 중…</div>}
+        {preview ? <img src={preview} alt={t("sh_story_alt")} /> : <div className="story-preview-empty muted small">{t("sh_making")}</div>}
       </div>
     </div>
   );
