@@ -61,7 +61,7 @@ export default function Result() {
 
         <div className="spacer" />
         {/* 퍼지려면 공유가 1순위. 스토리 이미지·카톡 등 공유는 내 퀴즈 화면(/me)에 모아 둠 */}
-        {me.myQuiz && <Link className="btn" href="/me">내 퀴즈 확인 · 공유하기</Link>}
+        {me.myQuiz && <Link className="btn" href="/me">내 퀴즈 결과 보고 공유하기</Link>}
         <Link className={me.myQuiz ? "btn ghost" : "btn"} href="/play">문제 더 풀고 랭킹 올리기</Link>
         <FollowCard from="result" />
       </main>

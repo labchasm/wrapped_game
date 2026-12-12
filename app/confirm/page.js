@@ -229,7 +229,7 @@ export default function Confirm() {
         </div>
 
         {error && <p className="error">{error}</p>}
-        <p className="center small" style={{ color: "var(--accent)", fontWeight: 700 }}>다른 사람 퀴즈 5문제를 풀면 내 퀴즈를 공유할 수 있어요!</p>
+        <p className="center small" style={{ color: "var(--accent)", fontWeight: 700 }}>다른 리스너의 퀴즈 5문제를 풀면 내 퀴즈를 공유할 수 있어요!</p>
         <button className="btn" disabled={busy} onClick={submit}>
           {busy ? "퀴즈 만드는 중…" : "내 퀴즈 만들고 게임 시작"}
         </button>

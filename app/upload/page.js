@@ -85,7 +85,7 @@ export default function Upload() {
       {/* 01·02가 폰 한 화면에 다 보이게: 히어로 없이, 예시는 사진 옆에 설명 */}
       <main className="page upload-page">
         <div className="up-step"><span className="n">01</span><h2>연말 결산 이미지 올리기</h2></div>
-        <p className="muted small" style={{ marginTop: -6 }}>쓰는 앱에 따라 이런 이미지를 올리면 돼요!</p>
+        <p className="muted small" style={{ marginTop: -6 }}>이용하는 음악 앱의 결산 이미지를 올려주세요!</p>
         <div className="tabs">
           {Object.keys(GUIDE).map((p) => (
             <button key={p} className={p === platform ? "on" : ""} onClick={() => setPlatform(p)}>{p}</button>
@@ -101,7 +101,7 @@ export default function Upload() {
           </div>
         </div>
         <label className={`btn ghost up-pick${file ? " done" : ""}`}>
-          {preview ? <><img src={preview} alt="" />이미지 올림 · 바꾸려면 누르기</> : "이미지 업로드하기"}
+          {preview ? <><img src={preview} alt="" />다른 이미지로 변경하기</> : "이미지 업로드하기"}
           <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pickFile} />
         </label>
 
@@ -109,12 +109,12 @@ export default function Upload() {
         {error && <p className="error">{error}</p>}
         {!manualOnly && (
           <button className="btn" disabled={!file || busy} onClick={submit}>
-            {busy ? "읽는 중…" : file ? "결산 입력하기" : "01에서 이미지를 먼저 올려주세요"}
+            {busy ? "결산 정보 읽는 중…" : file ? "결산 입력하기" : "이미지를 먼저 올려주세요."}
           </button>
         )}
 
         <p className="muted small">
-          원본은 저장하지 않아요(1위를 가린 사진만 문제로 써요). 글자 인식에는 외부 AI(OpenAI)를 사용해요.
+          원본 이미지는 저장하지 않으며, 1위를 가린 이미지만 퀴즈에 사용해요. 결산 정보 인식에는 OpenAI를 이용해요.
         </p>
         <button className={manualOnly ? "btn" : "link"} style={manualOnly ? undefined : { color: "var(--accent)", fontWeight: 800 }} onClick={goManual}>이미지 없이 직접 입력할래요</button>
       </main>
@@ -124,7 +124,7 @@ export default function Upload() {
 }
 
 // 결산 읽는 10초 동안 화면 가운데에 보여주는 진행 표시 (문구가 몇 초마다 바뀜)
-const READING_STEPS = ["캡처를 읽고 있어요", "아티스트·곡을 찾고 있어요", "1위를 가릴 자리를 잡고 있어요", "거의 다 됐어요"];
+const READING_STEPS = ["캡처를 읽고 있어요", "아티스트·곡을 찾고 있어요", "1위 아티스트를 가리고 있어요.", "거의 다 됐어요"];
 function ReadingCover() {
   const [i, setI] = useState(0);
   useEffect(() => {

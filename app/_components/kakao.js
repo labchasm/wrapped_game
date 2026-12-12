@@ -36,6 +36,8 @@ export function preloadKakao() {
 
 // 결과: "kakao"(카톡 열림) | "shared"(공유창) | "cancelled" | "copied" | "failed"
 export async function shareKakao({ url, title, description, imageUrl }) {
+  // 공유 문구에는 앞뒤 공백이나 줄바꿈을 남기지 않는다.
+  title = title.trim();
   const Kakao = KEY ? window.Kakao?.Share ? window.Kakao : await preloadKakao() : null;
   if (Kakao?.Share) {
     try {
@@ -52,8 +54,9 @@ export async function shareKakao({ url, title, description, imageUrl }) {
   }
   if (navigator.share) {
     try {
-      // 공유 대상 앱이 text와 url 사이에 별도 줄바꿈을 넣지 않도록 한 문자열로 전달한다.
-      await navigator.share({ text: shareText(url, title) });
+      // 문구와 URL은 별도 필드로 전달. 중복 title은 보내지 않는다.
+      // 최종 줄바꿈은 공유 대상 앱/OS가 결정할 수 있다.
+      await navigator.share({ text: title, url });
       return "shared";
     } catch (e) {
       if (e?.name === "AbortError") return "cancelled";
