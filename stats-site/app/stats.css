@@ -37,3 +37,22 @@
 .st-sec { scroll-margin-top: 112px; }
 /* .frame 의 overflow-x: hidden 이 위쪽 고정(sticky)을 막아서 대시보드에선 clip 으로 */
 .frame { overflow-x: clip; }
+
+.st-ctrl { flex-wrap: wrap; max-width:100%; }
+.st-switch { display:flex; gap:4px; flex-wrap:wrap; }
+.st-switch button, .st-date button { border:1px solid var(--line); background:var(--surface-2); padding:7px 9px; cursor:pointer;font-size:12px; }
+.st-switch button.on { background:var(--green); color:var(--black); font-weight:700; }
+.st-date {display:flex; flex-wrap:wrap; align-items:end; gap:6px; font-size:12px}
+.st-date label {display:grid;gap:4px;flex:1;min-width:130px}
+.st-date input {background:var(--surface);border:1px solid var(--line);padding:7px;min-width:0;color-scheme:dark}
+.st-fold {border:1px solid var(--line);padding:10px;min-width:0}
+.st-fold summary {cursor:pointer;font-weight:700;font-size:14px}
+.st-fold[open] summary {margin-bottom:12px}
+.st-fold .stack {min-width:0}
+.st-table-wrap {overflow-x:auto;max-width:100%}
+.st-table td:first-child {min-width:84px}
+.st-report-link {text-decoration:underline;text-underline-offset:3px}
+.st h3 {font-size:14px}
+.st-cols {overflow-x:auto}
+.st-col {min-width:3px}
+.st-track span {max-width:100%}

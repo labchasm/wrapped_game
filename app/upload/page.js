@@ -38,7 +38,7 @@ export default function Upload() {
 
   // 이미 내 퀴즈가 있는 브라우저면 다시 올릴 필요 없이 첫 화면(내 메뉴)으로
   useEffect(() => {
-    api("/api/me").then((r) => r.data.player?.myQuiz && router.replace("/"));
+    api("/api/me").then((r) => { if (r.data.player?.myQuiz) router.replace("/"); else if (r.ok) track("upload_start", { platform: "Spotify" }); });
   }, [router]);
 
   // 이미지를 고르면 작은 미리보기를 보여줌 (맞는 캡처인지 바로 확인)

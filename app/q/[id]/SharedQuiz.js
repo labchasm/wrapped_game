@@ -8,7 +8,7 @@ import ReportButton from "../../_components/ReportButton";
 import QuizCard from "../../_components/QuizCard";
 import Options from "../../_components/Options";
 import Hero from "../../_components/Hero";
-import { track, analyticsId } from "@/lib/track";
+import { track, analyticsId, visitor } from "@/lib/track";
 import { api } from "@/lib/client";
 import { questionProps } from "@/lib/analytics";
 
@@ -34,11 +34,13 @@ export default function SharedQuiz({ id }) {
 
   async function pick(optionId) {
     if (picked) return;
+    const choiceMs = performance.now() - shownAt.current;
+    const requestAt = performance.now();
     setPicked(optionId);
-    const r = await api("/api/answer", { method: "POST", body: { quizId: id, optionId, ms: performance.now() - shownAt.current, route: "share" } });
+    const r = await api("/api/answer", { method: "POST", body: { quizId: id, optionId, ms: choiceMs, route: "share", mode: "share", visitor: visitor() } });
     if (!r.ok) {track("question_error",{mode:"share",quiz_id:id,status:r.status,reason:"http_error"});return setError(r.data.error || "답을 저장하지 못했어요.");}
     setResult(r.data);
-    if(!r.data.duplicate)track("question_answer",{...questionProps(data.quiz,"share",1),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:data.quiz.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current});
+    if(!r.data.duplicate)track("question_answer",{...questionProps(data.quiz,"share",1),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:data.quiz.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current,choice_ms:choiceMs,server_ms:performance.now()-requestAt});
     track("share_answer", { correct: !!r.data.correct });
   }
 

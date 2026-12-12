@@ -26,5 +26,6 @@ export const GET = route(async (req) => {
   const ok = list.map((p) => timingSafeEqual(given, digest(p))).some(Boolean);
   if (!ok) return json({ error: "비밀번호가 맞지 않아요." }, 401);
   const days = Math.min(Math.max(Number(new URL(req.url).searchParams.get("days")) || 14, 7), 60);
-  return json(await computeStats({ days }));
+  const params = new URL(req.url).searchParams;
+  return json(await computeStats({ days, range: params.get("range") || "all", from: params.get("from"), to: params.get("to") }));
 });
