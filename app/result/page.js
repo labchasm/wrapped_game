@@ -47,14 +47,13 @@ export default function Result() {
             <details>
               <summary className="muted small" style={{ cursor: "pointer" }}>점수 자세히 보기</summary>
               <div className="stats" style={{ marginTop: 10 }}>
-                <div className="stat"><span className="muted small">상위</span><b>{rk.topPercent != null ? `${rk.topPercent}%` : "집계 중"}</b></div>
+                {rk.topPercent != null && <div className="stat"><span className="muted small">상위</span><b>{rk.topPercent}%</b></div>}
                 <div className="stat"><span className="muted small">누적 정답</span><b>{rk.correct} / {rk.answered}</b></div>
                 <div className="stat"><span className="muted small">랭킹 점수</span><b>{rk.score}</b></div>
                 {rk.average != null && <div className="stat"><span className="muted small">전체 평균 정답률</span><b>{rk.average}%</b></div>}
               </div>
               <p className="muted small" style={{ marginTop: 8 }}>
                 랭킹 점수는 누적 정답 수와 정답률을 곱해 계산해요.
-                {rk.topPercent == null && " 참여자가 더 모이면 상위 %가 보여요."}
               </p>
             </details>
           </div>
