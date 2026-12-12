@@ -3,6 +3,7 @@
 // 빼는 것: 배포 확인용 기록(path '/deploy-check'), 랩캐즘 멤버
 import { select } from "./db.js";
 import { channelOf, excludeInternal, buildAnalytics } from "./analytics-v2.js";
+import { buildOverview } from "./overview.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KST = 9 * 60 * 60 * 1000;
@@ -47,14 +48,14 @@ const QUIZ_COLUMNS = "id,player_id,nickname,platform,is_member,playable,duplicat
 const REPORT_REASON = { answer_visible: "정답 보임", misread: "잘못 읽음", other: "기타" };
 const IMAGE_STATE = { reports: "글자형 (신고로 자동)", owner: "글자형 (주인이 바꿈)" };
 
-export async function computeStats({ days = 14 } = {}) {
+export async function computeStats({ days = 14, range = "all", from, to } = {}) {
   const [rawEvents, players, quizzes, rawAnswers, games, submissions] = await Promise.all([
     select("events", {}, "visitor,player_id,name,path,props,created_at"),
     select("players", {}, "id,is_member"),
     select("quizzes", {}, QUIZ_COLUMNS),
     select("answers", {}, "player_id,quiz_id,is_correct,ms,route,created_at"),
-    select("first_games", {}, "player_id,done,correct,total"),
-    select("submissions", {}, "id,consent_content,raw,is_member"),
+    select("first_games", {}, "player_id,done,correct,total,created_at,finished_at"),
+    select("submissions", {}, "id,consent_game,consent_content,raw,is_member"),
   ]);
 
   const {member,events:filtered}=excludeInternal(rawEvents,players,quizzes);
@@ -281,6 +282,7 @@ export async function computeStats({ days = 14 } = {}) {
   }
 
   return {
+    overview: buildOverview({events,answers,quizzes:userQuizzes,games,submissions,member,first,range,from,to}),
     analytics: buildAnalytics({events,first,visitorMade,quizzes:userQuizzes}),
     updatedAt: new Date().toISOString(),
     summary,
