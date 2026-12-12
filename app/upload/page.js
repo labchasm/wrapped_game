@@ -25,9 +25,9 @@ const GUIDE = {
     need: ["최애 아티스트 1~5위", "아티스트별 최애 온도(°)"],
   },
   "YouTube Music": {
-    where: "리캡의 ‘즐겨 들은 아티스트’ 화면",
-    img: null, // TODO: 멤버 캡처를 블러 처리한 /examples/youtube.jpg 넣기
-    need: ["즐겨 들은 아티스트 1~5위"],
+    where: "리캡의 ‘가장 즐겨 들은 아티스트’ 화면",
+    img: "/examples/youtube.jpg",
+    need: ["가장 즐겨 들은 아티스트 1~5위"],
   },
 };
 
