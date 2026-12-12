@@ -83,7 +83,6 @@ vercel deploy --prod --scope lab-chasm
 | `OPENAI_SERVICE_TIER` | 선택. `fast` 면 OpenAI Fast mode (더 빠르고 요금 2배) |
 | `SUPABASE_URL` | Supabase 프로젝트 URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | service role 키. **서버 전용, 절대 공개 금지** |
-| `RANK_MIN_PLAYERS` | 상위 N% 를 보여주기 시작하는 인원. 운영 30 |
 
 처음부터 새로 만들 때: Supabase 프로젝트 생성 → SQL Editor 에서 `supabase/schema.sql` 실행 → 키를 Vercel과 `.env.local` 에 입력 → `npm run seed`.
 
@@ -133,7 +132,7 @@ scripts/member-images.mjs  멤버 문제에 가린 사진 붙이기
 - **보기 4개는 퀴즈 생성 때 한 번 정해 저장.** 모두 같은 보기를 보고, 보기 ID로 집계
 - **오답 보기:** 동시 청취 풀(다른 참여자 결산) 최대 1개 + AI 후보(애플 뮤직에서 실존 확인) + 예비 목록
 - **첫 게임:** 5문제(문제가 5개 미만이면 있는 만큼). 멤버 문제도 다른 참여자와 똑같이 섞어서 냄 (화면에도 구분 표시 없음)
-- **랭킹 점수 = 누적 정답 수 × 정답률** (일반 게임 응답만, 첫 게임 완료자만). 상위 N%는 랭킹 대상이 `RANK_MIN_PLAYERS`명 이상일 때 표시
+- **랭킹 점수 = 누적 정답 수 × 정답률** (일반 게임 응답만, 첫 게임 완료자만). 상위 N%는 랭킹 대상 1명부터 표시 (순위 / 대상 인원 × 100, 올림, 최소 1%)
 - **공유 링크 응답**은 퀴즈 통계에만 반영, 랭킹에는 미반영
 - **직접 입력·수정한 아티스트가 애플 뮤직에서 검색되지 않는 퀴즈**는 (AI가 사진에서 읽은 그대로인 이름은 검사 안 함, 서버 서명으로 구분) 일반 게임에 출제하지 않음(`playable=false`), 공유 링크로는 풀 수 있음. 못 찾은 이름은 `submissions.raw.review.unverified` 에 남김. 검색 제한으로 확인 못 한 경우는 제외하지 않음. 운영자가 확인 후 Supabase에서 `quizzes.playable` 을 true 로 바꾸면 출제됨
 - **사용자 식별:** 회원가입 없이 httpOnly 쿠키 `wg_player`. 인스타 인앱 ↔ 사파리처럼 브라우저가 바뀌면 내 기록 링크(`/r/...`)로 복구

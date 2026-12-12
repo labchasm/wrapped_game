@@ -21,7 +21,7 @@ export default function QuizCard({ quiz, reveal }) {
         // 사진은 조금 낮게 보여줘서 아래 보기가 첫 화면에 걸쳐 보이게. 눌러서 크게 보기
         <>
           <img className="quiz-img fit" src={c.image.url} width={c.image.width} height={c.image.height} alt="1위를 가린 결산 화면" onClick={() => setZoom(true)} />
-          <p className="img-hint">사진을 누르면 크게 보여요 · 보기는 아래에 ↓</p>
+          <p className="img-hint">사진을 누르면 확대해서 볼 수 있어요. 아래에서 정답을 골라주세요.</p>
           {zoom && (
             <div className="zoom" onClick={() => setZoom(false)} role="dialog" aria-label="결산 사진 크게 보기">
               <img src={c.image.url} alt="1위를 가린 결산 화면 크게 보기" />

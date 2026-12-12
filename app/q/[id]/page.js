@@ -13,7 +13,7 @@ export async function generateMetadata({ params }) {
     }
   }
   const title = nickname ? `@${nickname} 님의 올해 1위 아티스트 맞춰봐!` : "내 올해 1위 아티스트 맞춰봐!";
-  const description = "2위 이하 기록만 보고 4지선다로 맞혀보세요. GUESS MY NO.1. — LAB CHASM";
+  const description = "1위가 가려진 연말 결산을 보고 맞혀보세요";
   return {
     title,
     description,
