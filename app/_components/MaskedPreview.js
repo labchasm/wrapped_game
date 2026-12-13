@@ -3,10 +3,12 @@
 // 서버가 정한 가릴 위치(plan)를 그대로 그림 → 저장되는 이미지(lib/maskImage.js renderMasked)와 같은 모양
 import { useEffect, useRef } from "react";
 import { MASK_STYLE } from "@/lib/masks";
+import { useT } from "./Lang";
 
 const OUT = 720;
 
 export default function MaskedPreview({ dataUrl, plan }) {
+  const { t } = useT();
   const ref = useRef(null);
   const key = JSON.stringify(plan);
   useEffect(() => {
@@ -39,5 +41,5 @@ export default function MaskedPreview({ dataUrl, plan }) {
     // key 로 plan 변경 감지
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataUrl, key]);
-  return <canvas ref={ref} className="quiz-img" aria-label="1위를 가린 내 결산 미리보기" />;
+  return <canvas ref={ref} className="quiz-img" aria-label={t("me_masked_alt")} />;
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Top from "../_components/Top";
+import { useT } from "../_components/Lang";
 import ReportButton from "../_components/ReportButton";
 import QuizCard from "../_components/QuizCard";
 import Options from "../_components/Options";
@@ -13,6 +14,7 @@ import { track, analyticsId, visitor } from "@/lib/track";
 
 export default function Play() {
   const router = useRouter();
+  const { t } = useT();
   const [q, setQ] = useState(null);
   const [result, setResult] = useState(null);
   const [picked, setPicked] = useState(null);
@@ -33,7 +35,7 @@ export default function Play() {
     setPicked(null);
     setError("");
     if (r.status === 401) return router.replace("/upload");
-    if (!r.ok) {track("question_error",{mode:"unknown",status:r.status,reason:"http_error"});return setError(r.data.error || "문제를 불러오지 못했어요.");}
+    if (!r.ok) {track("question_error",{mode:"unknown",status:r.status,reason:"http_error"});return setError(r.data.error || "err_load_q");}
     setQ(r.data);
     exposure.current=analyticsId();if(r.data.mode==="empty")track("question_empty",{mode:r.data.firstDone?"extra":"first"});else track("question_view",{...questionProps(r.data.quiz,r.data.mode,r.data.index),attempt_id:exposure.current});
     shownAt.current = performance.now();
@@ -57,7 +59,7 @@ export default function Play() {
     if (!r.ok) {
       setPicked(null);
       track("question_error",{...questionProps(q.quiz,q.mode,q.index),status:r.status,reason:"http_error"});
-      return setError(r.data.error || "답을 저장하지 못했어요.");
+      return setError(r.data.error || "err_save_answer");
     }
     setResult(r.data);
     if(!r.data.duplicate)track("question_answer",{...questionProps(q.quiz,q.mode,q.index),attempt_id:exposure.current,correct:!!r.data.correct,choice_position:q.quiz.options.findIndex(o=>o.id===optionId)+1,duration_ms:performance.now()-shownAt.current,choice_ms:choiceMs,server_ms:performance.now()-requestAt});
@@ -74,18 +76,18 @@ export default function Play() {
     }
   }
 
-  if (error) return <Shell><p className="error">{error}</p><button className="btn ghost" onClick={load}>다시 시도</button></Shell>;
-  if (!q) return <Shell><p className="muted">문제를 고르는 중…</p></Shell>;
+  if (error) return <Shell><p className="error">{t(error)}</p><button className="btn ghost" onClick={load}>{t("retry")}</button></Shell>;
+  if (!q) return <Shell><p className="muted">{t("picking")}</p></Shell>;
 
   if (q.mode === "empty") {
     return (
       <Shell>
         <Hero label="NO MORE QUIZ" title="ALL CLEAR" art="mouse" />
-        <h2>{q.firstDone ? "준비된 문제를 모두 풀었어요!" : "아직 풀 수 있는 문제가 없어요"}</h2>
-        <p className="muted">새 참여자가 결산을 올리면 문제가 늘어나요. 내 퀴즈를 공유해서 문제를 늘려주세요!</p>
+        <h2>{t(q.firstDone ? "play_all_done" : "play_none")}</h2>
+        <p className="muted">{t("play_empty_note")}</p>
         <div className="spacer" />
-        {q.firstDone && <Link className="btn" href="/result">내 점수 · 랭킹</Link>}
-        <Link className="btn ghost" href="/me">내 퀴즈 공유하기</Link>
+        {q.firstDone && <Link className="btn" href="/result">{t("my_score")}</Link>}
+        <Link className="btn ghost" href="/me">{t("share_my_quiz")}</Link>
       </Shell>
     );
   }
@@ -106,17 +108,17 @@ export default function Play() {
         {result && (
           <div className="stack" style={{ gap: 4 }}>
             <p className={`verdict ${result.correct ? "good" : "bad"}`}>{result.correct ? "Correct!" : "Wrong!"}</p>
-            <p className="center" style={{ fontWeight: 800 }}>{result.correct ? "정답이에요!" : `아쉬워요! 정답은 ${answer}`}</p>
+            <p className="center" style={{ fontWeight: 800 }}>{result.correct ? t("right") : t("wrong", { answer })}</p>
           </div>
         )}
         <Options options={q.quiz.options} onPick={pick} result={result} picked={picked} />
         {result && (
           result.firstGameFinished ? (
-            <Link ref={nextRef} className="btn" href="/result" style={{ scrollMarginBottom: 24 }}>결과 보기</Link>
+            <Link ref={nextRef} className="btn" href="/result" style={{ scrollMarginBottom: 24 }}>{t("see_result")}</Link>
           ) : (
             <div className="stack" ref={nextRef} style={{ scrollMarginBottom: 24 }}>
-              <button className="btn" onClick={load} disabled={loadingNext}>{loadingNext ? "불러오는 중…" : "다음 문제"}</button>
-              {q.mode === "extra" && <Link className="btn ghost" href="/result">그만하고 랭킹 보기</Link>}
+              <button className="btn" onClick={load} disabled={loadingNext}>{loadingNext ? t("loading") : t("next")}</button>
+              {q.mode === "extra" && <Link className="btn ghost" href="/result">{t("stop_rank")}</Link>}
             </div>
           )
         )}

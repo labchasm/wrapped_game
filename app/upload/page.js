@@ -5,34 +5,36 @@ import Top from "../_components/Top";
 import { analyticsId, track } from "@/lib/track";
 import { api } from "@/lib/client";
 import { blobToDataUrl, setImageDraft } from "@/lib/imageDraft";
+import { useT } from "../_components/Lang";
 
 // 업로드 안내용 예시: 멤버 결산 캡처에서 이름·숫자·사진을 블러 처리하고 필요한 영역을 초록 박스로 표시한 이미지
-// (원본을 그대로 쓰면 멤버 퀴즈 정답이 보이므로 블러 필수)
+// (원본을 그대로 쓰면 멤버 퀴즈 정답이 보이므로 블러 필수). 문구는 lib/i18n.js 키
 const GUIDE = {
   Spotify: {
-    where: "Wrapped 마지막의 요약 카드",
+    where: "up_where_spotify",
     img: "/examples/spotify.jpg",
-    need: ["최애 아티스트 1~5위", "최애 곡 1~5위", "총 청취 시간(분)", "최애 장르"],
+    need: ["need_artists5", "need_songs5", "need_minutes", "need_genre"],
   },
   "Apple Music": {
-    where: "리플레이 메인 요약 화면",
+    where: "up_where_apple",
     img: "/examples/apple.jpg",
-    need: ["가장 많이 들은 아티스트 1~3위", "가장 많이 들은 노래 1~3위", "가장 많이 들은 앨범 1~3위", "총 청취 시간(분)"],
+    need: ["need_ap_artists", "need_ap_songs", "need_ap_albums", "need_minutes"],
   },
   Melon: {
-    where: "MY RECORD의 ‘나의 최애 아티스트 TOP5’ 카드",
+    where: "up_where_melon",
     img: "/examples/melon.jpg",
-    need: ["최애 아티스트 1~5위", "아티스트별 최애 온도(°)"],
+    need: ["need_artists5", "need_temp"],
   },
   "YouTube Music": {
-    where: "리캡의 ‘가장 즐겨 들은 아티스트’ 화면",
+    where: "up_where_youtube",
     img: "/examples/youtube.jpg",
-    need: ["가장 즐겨 들은 아티스트 1~5위"],
+    need: ["need_yt_artists"],
   },
 };
 
 export default function Upload() {
   const router = useRouter();
+  const { t } = useT();
   const [platform, setPlatform] = useState("Spotify");
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -83,7 +85,7 @@ export default function Upload() {
       return;
     }
     if (r.data.manual) setManualOnly(true);
-    setError(r.data.error || "인식에 실패했어요. 다시 시도해 주세요.");
+    setError(r.data.error || t("err_read_fail"));
   }
 
   return (
@@ -91,39 +93,39 @@ export default function Upload() {
       <Top right="STEP 01 / 03" />
       {/* 01·02가 폰 한 화면에 다 보이게: 히어로 없이, 예시는 사진 옆에 설명 */}
       <main className="page upload-page">
-        <div className="up-step"><span className="n">01</span><h2>연말 결산 이미지 올리기</h2></div>
-        <p className="muted small" style={{ marginTop: -6 }}>이용하는 음악 앱의 결산 이미지를 올려주세요!</p>
+        <div className="up-step"><span className="n">01</span><h2>{t("up_title")}</h2></div>
+        <p className="muted small" style={{ marginTop: -6 }}>{t("up_sub")}</p>
         <div className="tabs four">
           {Object.keys(GUIDE).map((p) => (
             <button key={p} className={p === platform ? "on" : ""} onClick={() => {if(p!==platform)track("platform_select",{platform:p,from:"upload"});setPlatform(p)}}>{p}</button>
           ))}
         </div>
         <div className="card paper up-example">
-          {g.img && <img src={g.img} alt={`${platform} 예시 화면 (내용은 가려짐)`} />}
+          {g.img && <img src={g.img} alt={t("up_example_alt", { platform })} />}
           <div>
-            <p style={{ fontWeight: 800 }}>{g.where}</p>
-            {g.img && <p className="small muted">초록 박스 안 정보가 보이면 돼요</p>}
-            <p className="small muted">{g.need.map((n) => <span key={n}>· {n}<br /></span>)}</p>
-            <p className="small muted">1~3위 아티스트는 꼭 보여야 해요.</p>
+            <p style={{ fontWeight: 800 }}>{t(g.where)}</p>
+            {g.img && <p className="small muted">{t("up_green")}</p>}
+            <p className="small muted">{g.need.map((n) => <span key={n}>· {t(n)}<br /></span>)}</p>
+            <p className="small muted">{t("up_need3")}</p>
           </div>
         </div>
         <label className={`btn ghost up-pick${file ? " done" : ""}`}>
-          {preview ? <><img src={preview} alt="" />다른 이미지로 변경하기</> : "이미지 업로드하기"}
+          {preview ? <><img src={preview} alt="" />{t("up_change")}</> : t("up_pick")}
           <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pickFile} />
         </label>
 
-        <div className="up-step" style={{ marginTop: 6 }}><span className="n">02</span><h2>결산 입력하기</h2></div>
+        <div className="up-step" style={{ marginTop: 6 }}><span className="n">02</span><h2>{t("up_title2")}</h2></div>
         {error && <p className="error">{error}</p>}
         {!manualOnly && (
           <button className="btn" disabled={!file || busy} onClick={submit}>
-            {busy ? "결산 정보 읽는 중…" : file ? "결산 입력하기" : "이미지를 먼저 올려주세요."}
+            {busy ? t("up_reading") : file ? t("up_submit") : t("up_need_file")}
           </button>
         )}
 
         <p className="muted small">
-          원본 이미지는 저장하지 않으며, 1위를 가린 이미지만 퀴즈에 사용해요. 결산 정보 인식에는 OpenAI를 이용해요.
+          {t("up_privacy")}
         </p>
-        <button className={manualOnly ? "btn" : "link"} style={manualOnly ? undefined : { color: "var(--accent)", fontWeight: 800 }} onClick={goManual}>이미지 없이 직접 입력할래요</button>
+        <button className={manualOnly ? "btn" : "link"} style={manualOnly ? undefined : { color: "var(--accent)", fontWeight: 800 }} onClick={goManual}>{t("up_manual")}</button>
       </main>
       {busy && <ReadingCover />}
     </>
@@ -131,8 +133,9 @@ export default function Upload() {
 }
 
 // 결산 읽는 10초 동안 화면 가운데에 보여주는 진행 표시 (문구가 몇 초마다 바뀜)
-const READING_STEPS = ["캡처를 읽고 있어요", "아티스트·곡을 찾고 있어요", "1위 아티스트를 가리고 있어요.", "거의 다 됐어요"];
+const READING_STEPS = ["up_read1", "up_read2", "up_read3", "up_read4"];
 function ReadingCover() {
+  const { t } = useT();
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((n) => Math.min(n + 1, READING_STEPS.length - 1)), 3000);
@@ -141,8 +144,8 @@ function ReadingCover() {
   return (
     <div className="loading-cover" role="status" aria-live="polite">
       <span className="spin" />
-      <b>{READING_STEPS[i]}…</b>
-      <p className="muted small">10초 정도 걸려요. 화면을 닫지 말아주세요.</p>
+      <b>{t(READING_STEPS[i])}…</b>
+      <p className="muted small">{t("up_wait")}</p>
     </div>
   );
 }
