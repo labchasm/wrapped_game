@@ -293,3 +293,11 @@ h2, .q-title, .step h3, .section-title b, .lead, .ko-head { font-family: var(--f
 .quiz-peek[open] summary { border-bottom: 2px solid var(--paper-ink); }
 .quiz-peek-body { background: var(--black); color: var(--text); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .owner-row { justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; }
+
+/* 스토리 저장은 공유와 독립적인 동작 */
+.story-save-actions {display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:12px;text-align:center}
+.story-save-actions .btn {width:100%;max-width:280px}
+.story-save-actions .link {color:var(--paper-ink);text-decoration:underline;text-underline-offset:3px}
+.story-copy-fallback {display:grid;gap:6px;margin-top:8px}
+.story-copy-fallback input {min-width:0;width:100%;font-size:12px;color:var(--paper-ink);background:var(--paper);border:1px solid var(--paper-muted);padding:8px}
+.share-row-items button:disabled {opacity:.55;cursor:wait}
