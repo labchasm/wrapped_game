@@ -1,15 +1,18 @@
+import { t } from "../../lib/i18n.js";
 // 공유와 저장은 독립적인 동작. 다운로드 완료를 추정하지 않음.
 export const STORY_FILENAME="guess-my-no1.png";
-export function storyImageUrl(id,download=false,attempt){
+export function storyImageUrl(id,download=false,attempt,lang="ko"){
   const url="/api/story/"+encodeURIComponent(id);
-  if(!download)return url;
-  return url+"?download=1"+(attempt?"&attempt="+encodeURIComponent(attempt):"");
+  const q=new URLSearchParams();
+  if(download){q.set("download","1");if(attempt)q.set("attempt",attempt)}
+  if(lang==="en")q.set("lang","en");
+  return url+(q.size?"?"+q:"");
 }
 export function isRestrictedBrowser(ua=""){
   return /KAKAOTALK|Instagram|FBAN|FBAV|Threads|NAVER|Line\/|; wv\)|Twitter/i.test(ua);
 }
-export async function loadStoryImage(id,signal,fetcher=fetch){
-  const r=await fetcher(storyImageUrl(id),{cache:"no-store",signal});
+export async function loadStoryImage(id,signal,fetcher=fetch,lang="ko"){
+  const r=await fetcher(storyImageUrl(id,false,undefined,lang),{cache:"no-store",signal});
   if(!r.ok||!r.headers.get("content-type")?.startsWith("image/png"))throw new Error("story image unavailable");
   const blob=await r.blob();
   if(!blob.size||blob.type!=="image/png")throw new Error("story image empty");
@@ -34,9 +37,7 @@ export async function sharePreparedStory(blob,url,nav=navigator){
   }catch{result="failed"}
   return {result,copied:await copying};
 }
-export function storyNote({result,copied}){
-  const link=copied?"퀴즈 링크를 복사했어요!":"링크를 복사하지 못했어요. 아래 링크 복사 버튼을 이용해 주세요.";
-  if(result==="shared")return link+" 인스타 스토리에 링크 스티커를 붙여 주세요.";
-  if(result==="cancelled")return link+" 아래 이미지 저장 버튼도 이용할 수 있어요.";
-  return link+" 아래 이미지를 저장해 스토리에 올려 주세요.";
+export function storyNote({result,copied},lang="ko"){
+ const link=t(lang,copied?"sh_copied":"st_copy_missing");
+ return link+" "+t(lang,result==="shared"?"st_share_done":result==="cancelled"?"st_share_cancel":"st_share_manual");
 }

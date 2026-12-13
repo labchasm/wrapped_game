@@ -18,6 +18,7 @@ test("인앱, 미지원, 준비 전, 취소, 복사 실패",async()=>{
 });
 test("다운로드는 실제 GET 주소, PNG만 미리 읽기",async()=>{
  assert.equal(storyImageUrl("abc",true,"test"),"/api/story/abc?download=1&attempt=test");
+ assert.equal(storyImageUrl("abc",true,"test","en"),"/api/story/abc?download=1&attempt=test&lang=en");
  assert.equal(storyImageUrl("abc"),"/api/story/abc");
  await assert.rejects(loadStoryImage("abc",null,async()=>new Response("error",{status:503})));
  assert.equal((await loadStoryImage("abc",null,async()=>new Response(blob))).size,blob.size);

@@ -3,6 +3,7 @@ import { selectOne, select, insert } from "@/lib/store";
 import { publicQuiz } from "@/lib/quiz";
 import { renderStory } from "@/lib/story-render";
 import { validId } from "@/lib/analytics";
+import { t } from "@/lib/i18n";
 import { deviceInfo } from "@/lib/device";
 
 export const runtime="nodejs";
@@ -12,6 +13,7 @@ const headers={"Cache-Control":"private, no-store, max-age=0","X-Content-Type-Op
 export const GET=route(async(req,{params})=>{
   const {id}=await params;
   const query=new URL(req.url).searchParams;
+  const lang=query.get("lang")==="en"?"en":"ko";
   const download=query.get("download")==="1";
   const attempt=validId(query.get("attempt"));
   const log=async(name,status)=>{
@@ -23,13 +25,13 @@ export const GET=route(async(req,{params})=>{
     }catch{}
   };
   const error=async(status,message)=>{await log("story_download_error",status);return new Response(message,{status,headers:{...headers,"Content-Type":"text/plain; charset=utf-8"}})};
-  if(!validId(id))return error(404,"퀴즈를 찾을 수 없어요.");
+  if(!validId(id))return error(404,t(lang,"err_quiz_404"));
   try{
     const q=await selectOne("quizzes",{id});
-    if(!q)return error(404,"퀴즈를 찾을 수 없어요.");
+    if(!q)return error(404,t(lang,"err_quiz_404"));
     const options=await select("quiz_options",{quiz_id:id});
-    const png=await renderStory(publicQuiz(q,options));
+    const png=await renderStory(publicQuiz(q,options),{lang});
     if(download)await log("story_download_response",200);
     return new Response(new Uint8Array(png),{headers:{...headers,"Content-Type":"image/png","Content-Length":String(png.length),"Content-Disposition":download?'attachment; filename="guess-my-no1.png"':'inline; filename="guess-my-no1.png"'}});
-  }catch{return error(503,"스토리 이미지를 불러오지 못했어요. 이전 화면으로 돌아가 다시 시도해 주세요.")}
+  }catch{return error(503,t(lang,"err_story_download"))}
 });

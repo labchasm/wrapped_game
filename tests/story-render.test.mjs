@@ -6,6 +6,7 @@ const quiz={nickname:"테스트 리스너",clues:{platform:"Spotify",artists:[{r
 test("실제 서버 글자형/사진형 PNG, 이미지 오류 시 글자형",async()=>{
  const text=await renderStory(quiz);
  const m=await sharp(text).metadata();assert.equal(m.width,1080);assert.equal(m.height,1920);assert.equal(m.format,"png");
+ const en=await renderStory(quiz,{lang:"en"});assert.notDeepEqual(en,text);assert.equal((await sharp(en).metadata()).width,1080);
  const sample=await sharp({create:{width:300,height:700,channels:3,background:"#123456"}}).jpeg().toBuffer();
  const photo={...quiz,clues:{...quiz.clues,image:{url:"/test-masked.jpg"}}};
  let called=0;
