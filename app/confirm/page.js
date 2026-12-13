@@ -179,7 +179,7 @@ export default function Confirm() {
         )}
 
         {(s.minutes || s.genre) && (
-          <div className="card row" style={{ gap: 12, alignItems: "flex-start" }}>
+          <div className="card row" style={{ gap: 12, alignItems: "flex-end" }}>
             {s.minutes && (
               <div className="field" style={{ flex: 1 }}>
                 <label>{t("cf_minutes")} <span className="req-tag">{t("opt")}</span></label>
