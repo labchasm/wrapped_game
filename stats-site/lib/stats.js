@@ -179,7 +179,7 @@ export async function computeStats({ days = 14, range = "all", from, to } = {}) 
 
   // ---------- 공유 행동 ----------
   const story = new Map();
-  for (const e of byName("story_make")) bump(story, `${e.props?.from === "result" ? "결과 화면" : "내 퀴즈 화면"} · ${{ shared: "공유창", downloaded: "저장", cancelled: "취소" }[e.props?.result] || e.props?.result || "?"}`);
+  for (const e of byName("story_make")) bump(story, `${e.props?.from === "result" ? "결과 화면" : "내 퀴즈 화면"} · ${{ shared: "공유창", downloaded: "다운로드 요청", copied: "링크 복사", cancelled: "취소" }[e.props?.result] || e.props?.result || "?"}`);
   const friends = new Map();
   for (const e of byName("share_click")) bump(friends, { link: "링크 복사", kakao: "카카오톡", x: "X", threads: "스레드" }[e.props?.to] || e.props?.to || "?");
   const share = {

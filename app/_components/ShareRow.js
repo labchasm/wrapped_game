@@ -1,12 +1,12 @@
 "use client";
 // 내 퀴즈 화면(/me) "내 퀴즈 공유하기" 동그란 아이콘 줄 (인스타 스토리 · 카카오톡 · X · 스레드 · 링크 복사)
 // 보내는 건 랭킹이 아니라 내 퀴즈 링크(/q/퀴즈id)
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { track, analyticsId, analyticsNow } from "@/lib/track";
 import { quizFormat } from "@/lib/analytics";
 import { tagShareUrl, shareIntentUrl } from "@/lib/share";
 import { shareKakao, kakaoNote } from "./kakao";
-import { makeStoryImage, postStory, storyNote } from "./story";
+import { loadStoryImage, sharePreparedStory, storyNote, storyImageUrl, copyStoryLink } from "./story";
 import { useT } from "./Lang";
 
 const ICONS = {
@@ -49,34 +49,44 @@ const ITEMS = [
 ];
 
 export default function ShareRow({ quiz, url, title, description, imageUrl, from }) {
-  const { t, lang } = useT();
+  const {t,lang}=useT();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  // 스토리용 이미지를 미리 만들어 아이콘 줄 아래에 바로 보여줌 (길게 눌러 저장도 가능)
-  const [preview, setPreview] = useState("");
-  useEffect(() => {
-    let url = "";
-    let alive = true;
-    makeStoryImage(quiz, lang).then((blob) => {
-      if (!alive || !blob) return;
-      url = URL.createObjectURL(blob);
-      setPreview(url);
-    }).catch(() => {});
-    return () => {
-      alive = false;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [quiz, lang]);
+  const [prepared,setPrepared]=useState(null);
+  const [retry,setRetry]=useState(0);
+  const [copyNeeded,setCopyNeeded]=useState(false);
+  const [saveNote,setSaveNote]=useState("");
+  const storyLock=useRef(false);
+  useEffect(()=>{
+    const controller=new AbortController();
+    let objectUrl="",alive=true;
+    loadStoryImage(quiz.id,controller.signal,fetch,lang).then(blob=>{
+      if(!alive)return;
+      objectUrl=URL.createObjectURL(blob);
+      setPrepared({quiz,retry,lang,blob,src:objectUrl});
+    }).catch(()=>{if(alive)setPrepared({quiz,retry,lang,error:true})});
+    const refresh=()=>{if(document.visibilityState==="visible")setRetry(n=>n+1)};
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{alive=false;controller.abort();document.removeEventListener("visibilitychange",refresh);if(objectUrl)URL.revokeObjectURL(objectUrl)};
+  },[quiz,retry,lang]);
+  // 출제 유형을 바꾼 뒤 이전 사진을 재사용하지 않음.
+  const current=prepared?.quiz===quiz&&prepared?.retry===retry&&prepared?.lang===lang?prepared:null;
   // 어느 공유로 친구가 들어왔는지 대시보드 유입 경로에서 보이게 링크 끝에 표시를 붙임
   const tagged = (src, medium = "share") => tagShareUrl(url, src, medium);
   const go = async (to) => {
-    if(to==="story"&&busy)return;
+    if(to==="story"&&storyLock.current)return;
     const fields={to,from,quiz_id:quiz.id,format:quizFormat(quiz),attempt_id:analyticsId()};const started=analyticsNow();track("share_attempt",fields);
     let result = "opened";
     if (to === "story") {
-      setBusy(true);
-      setNote(t("sh_making"));
-      try{const r=await postStory(quiz,tagged("story"),lang);track("story_make",{...fields,result:String(r.result||""),copied:!!r.copied,duration_ms:analyticsNow()-started});setNote(storyNote(r,lang))}catch{track("story_make",{...fields,result:"failed",duration_ms:analyticsNow()-started});setNote(t("sh_story_fail"))}finally{setBusy(false)}
+      storyLock.current=true;setBusy(true);
+      try{
+        const r=await sharePreparedStory(current?.blob,tagged("story"));
+        track("story_share_result",{...fields,result:r.result,copied:r.copied,duration_ms:analyticsNow()-started});
+        track("story_link_copy",{...fields,result:r.copied?"copied":"failed"});
+        track("story_make",{...fields,result:r.result==="shared"?"shared":r.result==="cancelled"?"cancelled":r.copied?"copied":"failed",copied:r.copied,duration_ms:analyticsNow()-started});
+        setCopyNeeded(!r.copied);setNote(storyNote(r,lang));
+      }catch{track("story_make",{...fields,result:"failed"});setCopyNeeded(true);setNote(t("st_share_fail"))}
+      finally{storyLock.current=false;setBusy(false)}
       return;
     }
     if (to === "link") {
@@ -86,7 +96,7 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
       setNote(t(ok ? "sh_copied" : "sh_copy_fail"));
     } else if (to === "kakao") {
       result = await shareKakao({ url: tagged("kakao"), title, description, imageUrl, lang });
-      setNote(kakaoNote(result, lang));
+      setNote(kakaoNote(result,lang));
     } else {
       // 버튼 누른 그 순간에 새 창을 열어야 팝업이 안 막힘
       const href = shareIntentUrl(to, url, title);
@@ -99,16 +109,28 @@ export default function ShareRow({ quiz, url, title, description, imageUrl, from
     <div className="share-row">
       <div className="share-row-items">
         {ITEMS.map((it) => (
-          <button key={it.to} type="button" onClick={() => go(it.to)} aria-label={t(it.label)}>
+          <button key={it.to} type="button" onClick={() => go(it.to)} aria-label={t(it.label)} disabled={it.to==="story"&&busy}>
             <span className="share-ic" style={{ background: it.bg, color: it.fg, outline: it.ring ? "1.5px solid #ccc" : undefined, outlineOffset: -1.5 }}>{ICONS[it.to]}</span>
             <span className="share-lb">{t(it.label)}</span>
           </button>
         ))}
       </div>
-      {note && <p className="small" style={{ fontWeight: 700, marginTop: 14 }}>{note}</p>}
+      {note && <p role="status" className="small" style={{ fontWeight: 700, marginTop: 14 }}>{note}</p>}
+      {copyNeeded&&<div className="story-copy-fallback"><button type="button" className="btn ghost small" onClick={async()=>{const ok=await copyStoryLink(tagged("story"));track("story_link_copy",{to:"story",from,quiz_id:quiz.id,result:ok?"copied":"failed"});setCopyNeeded(!ok);setNote(t(ok?"sh_copied":"st_manual_copy"))}}>{t("st_copy_btn")}</button><input aria-label={t("st_copy_label")} readOnly value={tagged("story")} onFocus={e=>e.target.select()}/></div>}
       <p className="muted small center" style={{ marginTop: 18, marginBottom: 6 }}>{t("sh_story_label")}</p>
       <div className="story-preview">
-        {preview ? <img src={preview} alt={t("sh_story_alt")} /> : <div className="story-preview-empty muted small">{t("sh_making")}</div>}
+        {current?.src ? <img src={current.src} alt={t("sh_story_alt")} /> : <div className="story-preview-empty muted small">{t(current?.error?"st_preview_error":"sh_making")}</div>}
+      </div>
+      <div className="story-save-actions">
+        <a className="btn small" href={storyImageUrl(quiz.id,true,undefined,lang)} onClick={e=>{
+          const attempt=analyticsId();
+          e.currentTarget.href=storyImageUrl(quiz.id,true,attempt,lang);
+          track("story_download_request",{to:"story",from,quiz_id:quiz.id,format:quizFormat(quiz),attempt_id:attempt,result:"requested"});
+          setSaveNote(t("st_save_note"));
+        }}>{t("st_save_btn")}</a>
+        <a className="link small" href={storyImageUrl(quiz.id,false,undefined,lang)} target="_blank" rel="noreferrer">{t("st_open_btn")}</a>
+        {current?.error&&<button className="link small" type="button" onClick={()=>setRetry(n=>n+1)}>{t("st_retry_btn")}</button>}
+        {saveNote&&<p role="status" className="muted small">{saveNote}</p>}
       </div>
     </div>
   );
