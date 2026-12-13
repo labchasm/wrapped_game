@@ -168,6 +168,7 @@ function Body({d,k,onChanged}){
        <Table head={["유입 분류","신규 방문","퀴즈 생성"]} rows={a.sourceGroups.map(r=>[r.name,fmt(r.count),fmt(r.made)])}/>
        <Table head={["캠페인","신규 방문","퀴즈 생성"]} rows={a.campaigns.map(r=>[r.name,fmt(r.count),fmt(r.made)])} empty="캠페인 태그 기록 없음"/>
        <p className="muted small">기간 내 결과 미관측 공유 시도 {fmt(o.quality.sharePending)}건</p>
+       {a.storyDelivery&&<><h3>스토리 이미지 저장 및 공유</h3><p className="small">다운로드 요청 {fmt(a.storyDelivery.requests)}건 · 서버 응답 {fmt(a.storyDelivery.responses)}건 · 서버 오류 {fmt(a.storyDelivery.errors)}건</p><p className="muted small">실제 사진첩 저장 여부는 확인할 수 없어요. 신규 수집 이후만 표시.</p><Bars rows={a.storyDelivery.devices} title="저장 요청 접속 환경"/><Table head={["공유 결과","횟수"]} rows={a.storyDelivery.shareResults.map(r=>[({unavailable:"미지원",not_ready:"이미지 준비 전",...resultLabel})[r.name]||r.name,fmt(r.count)])}/><Table head={["링크 복사","횟수"]} rows={a.storyDelivery.linkCopies.map(r=>[resultLabel[r.name]||r.name,fmt(r.count)])}/></>}
      </Fold>
    </Section>
    <Section id="funnel" title="이용자 전환 퍼널" hint="v2 이후 최초 방문 브라우저의 순차 행동. 선택 기간 내 도달 기준. 선택 기능은 필수 단계에서 제외.">

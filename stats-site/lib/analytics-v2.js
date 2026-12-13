@@ -46,6 +46,7 @@ export function buildAnalytics({events,first,visitorMade,quizzes}){
   const detail=countBy(results,e=>e.props?.result||"unknown");
   return {channel,name,attempts:n,people:people([...results,...attempts]).size,visitors:v,made,conversion:pct(made,v),detail};
  });
+ const storyDelivery={requests:by("story_download_request").length,responses:by("story_download_response").length,errors:by("story_download_error").length,shareResults:countBy(by("story_share_result"),e=>e.props?.result||"unknown"),linkCopies:countBy(by("story_link_copy"),e=>e.props?.result||"unknown"),devices:countBy(by("story_download_request"),e=>e.props?.device||"미확인")};
  const extracts=["Spotify","Apple Music","Melon","YouTube Music"].map(name=>{
   const a=events.filter(e=>["extract_ok","extract_fail"].includes(e.name)&&e.props?.platform===name);
   const edits=by("confirm_edit_summary").filter(e=>e.props?.platform===name);
@@ -75,5 +76,5 @@ export function buildAnalytics({events,first,visitorMade,quizzes}){
  const taste={starts:tasteStarts.size,done:[...tasteDone].filter(v=>tasteStarts.has(v)).length,answered:people(by("question_answer").filter(e=>e.props?.mode==="taste")).size};
  const quality={errors:countBy(by("question_error"),e=>e.props?.mode||"unknown"),empty:countBy(by("question_empty"),e=>e.props?.mode||"unknown"),submit:countBy(by("quiz_create_result"),e=>e.props?.reason||e.props?.result||"unknown"),restore:countBy(by("restore_result"),e=>e.props?.result||"unknown"),zoom:countBy(by("image_zoom"),e=>e.props?.mode||"unknown"),preview:people(by("quiz_preview_open")).size,formatChanges:countBy(by("quiz_format_change").filter(e=>e.props?.previous!==e.props?.current),e=>e.props?.previous+" → "+e.props?.current),myQuiz:people(by("my_quiz_view")).size,result:people(by("result_view")).size};
  const makerIds=new Set(quizzes.map(q=>q.player_id)),newViaQuiz=firstRows.filter(e=>e.path?.startsWith("/q/")&&visitorMade(e.visitor)).length;
- return {coverage,sourceGroups,campaigns,shareRows,extracts,editFields,editCount:edits.length,positions,mode,format,platform,homeFunnel,friendFunnel,taste,quality,viral:{makers:makerIds.size,newViaQuiz,ratio:makerIds.size?Math.round(100*newViaQuiz/makerIds.size)/100:null},diagnostic:{v2Events:v2.length,unmatchedAnswers:answer.length-matched.length,missingVisitor:events.filter(e=>!e.visitor).length}};
+ return {coverage,sourceGroups,campaigns,shareRows,storyDelivery,extracts,editFields,editCount:edits.length,positions,mode,format,platform,homeFunnel,friendFunnel,taste,quality,viral:{makers:makerIds.size,newViaQuiz,ratio:makerIds.size?Math.round(100*newViaQuiz/makerIds.size)/100:null},diagnostic:{v2Events:v2.length,unmatchedAnswers:answer.length-matched.length,missingVisitor:events.filter(e=>!e.visitor).length}};
 }
