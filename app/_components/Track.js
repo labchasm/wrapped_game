@@ -3,11 +3,13 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { trackVisit } from "@/lib/track";
+import { sendGA4PageView } from "@/lib/ga4";
 
 export default function Track() {
   const pathname = usePathname();
   useEffect(() => {
     trackVisit();
+    sendGA4PageView(pathname);
   }, [pathname]);
   return null;
 }

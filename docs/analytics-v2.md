@@ -1,5 +1,14 @@
 # 분석 v2 (2026-12-12)
 
+## GA4 연결
+
+- 웹 스트림: `https://www.wrapped-game.com/`
+- 환경변수: `NEXT_PUBLIC_GA_ID` (GA4 측정 ID, `G-`로 시작). 운영 배포 환경에 등록해야 태그가 켜짐.
+- 화면 조회는 클라이언트 라우트 변경 때 직접 `page_view`를 보냄. 자동 페이지 조회와 중복되지 않게 GA4 웹 스트림의 향상된 측정에서 **브라우저 기록 이벤트 기반 페이지 변경**을 끈다.
+- GA4에는 경로 템플릿(`/q/[id]`, `/r/[redacted]`)만 전송하고, 퀴즈 ID·세션 ID·시도 ID·정답·아티스트·닉네임·쿼리 문자열은 보내지 않는다. `utm_source`, `utm_medium`, `utm_campaign`만 정리해 보존한다.
+- 자체 `events` 저장용 데이터와 별도 허용 목록을 사용한다. `lib/ga4.js`에서 정의한 이벤트·매개변수만 전송한다.
+- 로컬 개발에서는 `debug_mode`를 자동으로 켜 DebugView에서 확인한다. 운영 도메인에서는 꺼진다.
+
 기존 events 테이블을 재사용하며 마이그레이션 없음. 운영 DB에 테스트 데이터를 쓰지 않는다.
 방문자는 브라우저 localStorage UUID, 세션은 탭 sessionStorage UUID. 실제 사람 수/30분 세션과 다름.
 UTM: 공식 주소 https://www.wrapped-game.com/ 에 utm_source=instagram, medium=story/bio/post 등; 다른 공식 채널은 source=kakao/x/threads/youtube/tiktok, medium=social. campaign은 64자 이내 영문·숫자·하이픈·밑줄. 개인정보를 캠페인명에 넣지 않기.

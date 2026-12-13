@@ -1,11 +1,14 @@
 import "./globals.css";
 import { headers } from "next/headers";
+import Script from "next/script";
 import Track from "./_components/Track";
 import { LangProvider } from "./_components/Lang";
 import { PUBLIC_SITE_URL } from "@/lib/share";
 import { normLang, t, DEFAULT_LANG } from "@/lib/i18n";
 
 const title = "GUESS MY NO.1. — LAB CHASM";
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
+const validGaId = typeof gaId === "string" && /^G-[A-Z0-9]+$/.test(gaId) ? gaId : null;
 
 // 링크 미리보기(카톡·인스타 등). 이미지는 public/brand/og-home.png(한국어)·og-home-en.png(영어)
 // 친구 퀴즈는 app/q/[id]/page.js 에서 따로 정함. 아이콘은 app/favicon.ico · icon.png · apple-icon.png (원본: scripts/share-images/)
@@ -32,6 +35,15 @@ export default async function RootLayout({ children }) {
   return (
     <html lang={lang}>
       <body>
+        {validGaId && <>
+          <Script id="ga4-init" strategy="beforeInteractive">{`
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function(){ window.dataLayer.push(arguments); };
+            window.gtag('js', new Date());
+            window.gtag('config', '${validGaId}', { send_page_view: false, debug_mode: location.hostname === 'localhost' || location.hostname === '127.0.0.1', page_location: location.origin + '/', page_referrer: '' });
+          `}</Script>
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${validGaId}`} strategy="afterInteractive" />
+        </>}
         <LangProvider lang={lang}>
           <div className="frame">{children}</div>
         </LangProvider>
